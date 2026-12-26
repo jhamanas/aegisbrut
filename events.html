@@ -73,21 +73,26 @@
 
       const MIN_STATIC_COL_W = 185;
       const RAIL_W = 170;
-      const MAX_SPEED = 360; // px/s near left/right edges of the events zone
+      const MAX_SPEED = 360; // px/s near left/right edges of the events zone (mouse)
       const DEAD_ZONE = 0.14; // center ±14% stays still so you can click easily
 
       const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       let drumActive = false;
       let cursorInZone = false;
-      let velocity = 0; // negative = scroll left (forward), positive = scroll right (reverse)
+      let velocity = 0;      // mouse edge-scroll velocity (px/s)
+      let momentum = 0;      // touch/drag release inertia velocity (px/s)
       let offset = 0;
       let loopW = 1;
       let lastTs = 0;
       let rafId = null;
 
       let isDragging = false;
+      let dragAxis = null;   // "x" | "y" | null (keeps vertical page scroll smooth on mobile)
       let dragStartX = 0;
+      let dragStartY = 0;
       let dragStartOffset = 0;
+      let lastDragX = 0;
+      let lastDragTs = 0;
       let dragMoved = false;
 
       function wrapOffset() {
@@ -105,10 +110,19 @@
         const dt = Math.min(0.05, (ts - lastTs) / 1000);
         lastTs = ts;
 
-        if (!reduceMotion && cursorInZone && !isDragging && !document.hidden && velocity !== 0 && loopW > 0) {
-          offset += velocity * dt;
-          wrapOffset();
-          trackEl.style.transform = `translate3d(${offset}px, 0, 0)`;
+        if (!reduceMotion && !isDragging && !document.hidden && loopW > 0) {
+          if (cursorInZone && velocity !== 0) {
+            offset += velocity * dt;
+            wrapOffset();
+            trackEl.style.transform = `translate3d(${offset}px, 0, 0)`;
+          } else if (Math.abs(momentum) > 8) {
+            offset += momentum * dt;
+            momentum *= Math.pow(0.06, dt); // smooth friction decay
+            wrapOffset();
+            trackEl.style.transform = `translate3d(${offset}px, 0, 0)`;
+          } else {
+            momentum = 0;
+          }
         }
 
         rafId = requestAnimationFrame(tick);
@@ -127,13 +141,14 @@
           rafId = null;
         }
         velocity = 0;
+        momentum = 0;
         cursorInZone = false;
         offset = 0;
         trackEl.style.transform = "";
       }
 
       function syncDrumMode(itemCount) {
-        if (window.innerWidth <= 720 || itemCount === 0) {
+        if (itemCount === 0) {
           drumActive = false;
           stripEl.classList.remove("drum-active");
           colsEl.style.gridTemplateColumns = "";
@@ -142,10 +157,13 @@
           return;
         }
 
-        const availW = stripEl.clientWidth - 20;
-        const neededW = (itemCount * MIN_STATIC_COL_W) + RAIL_W;
+        const isMobile = window.innerWidth <= 720;
+        const availW = stripEl.clientWidth - (isMobile ? 0 : 20);
+        const minNeededW = isMobile
+          ? (itemCount * 238) + 138
+          : (itemCount * MIN_STATIC_COL_W) + RAIL_W;
 
-        if (neededW > availW) {
+        if (minNeededW > availW) {
           const wasActive = drumActive;
           drumActive = true;
           stripEl.classList.add("drum-active");
@@ -155,7 +173,8 @@
           cloneEl.querySelectorAll("a").forEach((a) => a.setAttribute("tabindex", "-1"));
           cloneEl.querySelectorAll(".event-col, .event-col-rail").forEach((el) => el.classList.add("is-entered"));
 
-          loopW = colsEl.getBoundingClientRect().width || ((itemCount * 245) + RAIL_W);
+          // Force layout read after toggling drum-active so clone width matches seamlessly
+          loopW = colsEl.getBoundingClientRect().width || minNeededW;
           if (!wasActive) offset = 0;
           wrapOffset();
           startEngine();
@@ -163,41 +182,42 @@
           drumActive = false;
           stripEl.classList.remove("drum-active");
           cloneEl.innerHTML = "";
-          colsEl.style.gridTemplateColumns = `repeat(${itemCount}, minmax(${MIN_STATIC_COL_W}px, 1fr)) ${RAIL_W}px`;
+          colsEl.style.gridTemplateColumns = isMobile
+            ? ""
+            : `repeat(${itemCount}, minmax(${MIN_STATIC_COL_W}px, 1fr)) ${RAIL_W}px`;
           stopEngine();
         }
       }
 
-      // Zone-controlled bi-directional drum:
-      // Moves ONLY when cursor is inside #events-strip.
-      // Left side rolls right (reverse), right side rolls left (forward), center pauses for easy clicking.
+      // Desktop mouse edge-scrolling inside #events-strip ONLY (touch uses swipe + momentum)
       function updateVelocityFromPointer(clientX) {
         if (!drumActive) return;
         const rect = stripEl.getBoundingClientRect();
         if (rect.width <= 0) return;
-        const rel = ((clientX - rect.left) / rect.width) * 2 - 1; // -1 (left edge) .. +1 (right edge)
+        const rel = ((clientX - rect.left) / rect.width) * 2 - 1;
         if (Math.abs(rel) <= DEAD_ZONE) {
           velocity = 0;
         } else {
           const mag = (Math.abs(rel) - DEAD_ZONE) / (1 - DEAD_ZONE);
-          const eased = mag * (0.45 + 0.55 * mag); // responsive yet smooth near edges
+          const eased = mag * (0.45 + 0.55 * mag);
           velocity = (rel > 0 ? -1 : 1) * eased * MAX_SPEED;
         }
       }
 
       stripEl.addEventListener("pointerenter", (e) => {
-        if (!drumActive) return;
+        if (!drumActive || e.pointerType !== "mouse") return;
         cursorInZone = true;
         updateVelocityFromPointer(e.clientX);
       });
 
       stripEl.addEventListener("pointermove", (e) => {
-        if (!drumActive || isDragging) return;
+        if (!drumActive || isDragging || e.pointerType !== "mouse") return;
         cursorInZone = true;
         updateVelocityFromPointer(e.clientX);
       });
 
-      stripEl.addEventListener("pointerleave", () => {
+      stripEl.addEventListener("pointerleave", (e) => {
+        if (e.pointerType !== "mouse") return;
         cursorInZone = false;
         velocity = 0;
       });
@@ -205,12 +225,14 @@
       window.addEventListener("blur", () => {
         cursorInZone = false;
         velocity = 0;
+        momentum = 0;
       });
 
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
           cursorInZone = false;
           velocity = 0;
+          momentum = 0;
         }
       });
 
@@ -226,30 +248,52 @@
         }
       }, { passive: false });
 
-      // Click-drag spins either way
+      // Touch & mouse drag with horizontal axis lock and smooth inertia on release
       stripEl.addEventListener("pointerdown", (e) => {
         if (!drumActive) return;
         isDragging = true;
+        dragAxis = null;
         dragMoved = false;
-        dragStartX = e.clientX;
+        momentum = 0;
+        dragStartX = lastDragX = e.clientX;
+        dragStartY = e.clientY;
         dragStartOffset = offset;
+        lastDragTs = performance.now();
         stripEl.classList.add("is-dragging");
       });
 
       window.addEventListener("pointermove", (e) => {
         if (!isDragging || !drumActive) return;
         const dx = e.clientX - dragStartX;
-        if (Math.abs(dx) > 6) dragMoved = true;
+        const dy = e.clientY - dragStartY;
+        if (!dragAxis) {
+          if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+          dragAxis = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
+        }
+        if (dragAxis !== "x") {
+          // Allow native vertical page scrolling on mobile
+          return;
+        }
+        dragMoved = true;
+        const now = performance.now();
+        const dt = Math.max(0.008, (now - lastDragTs) / 1000);
+        momentum = Math.max(-1400, Math.min(1400, (e.clientX - lastDragX) / dt));
+        lastDragX = e.clientX;
+        lastDragTs = now;
         offset = dragStartOffset + dx;
         wrapOffset();
         trackEl.style.transform = `translate3d(${offset}px, 0, 0)`;
       });
 
-      window.addEventListener("pointerup", () => {
+      function endDrag() {
         if (!isDragging) return;
         isDragging = false;
+        dragAxis = null;
         stripEl.classList.remove("is-dragging");
-      });
+      }
+
+      window.addEventListener("pointerup", endDrag);
+      window.addEventListener("pointercancel", endDrag);
 
       stripEl.addEventListener("click", (e) => {
         if (dragMoved) {
