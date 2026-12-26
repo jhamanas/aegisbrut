@@ -2320,7 +2320,7 @@ img {
   border-right: var(--border-thin);
 }
 
-.events-columns-clone {
+.events-strip-scroll:not(.drum-active) .events-columns-clone {
   display: none;
 }
 
