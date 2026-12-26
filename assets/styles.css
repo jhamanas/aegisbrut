@@ -2237,10 +2237,12 @@ img {
 
 .events-strip-scroll {
   overflow-x: auto;
+  overflow-y: visible;
   border-bottom: var(--border);
-  background: var(--bg);
+  background: var(--surface-alt);
   scrollbar-width: thin;
   scrollbar-color: var(--ink) var(--surface);
+  padding: 16px 10px 20px;
 }
 
 .events-columns {
@@ -2248,25 +2250,63 @@ img {
   grid-template-columns: repeat(6, minmax(185px, 1fr)) 170px;
   min-height: 580px;
   align-items: stretch;
+  border: var(--border);
+  background: var(--bg);
 }
 
 .events-columns.is-filtered {
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 }
 
+@keyframes event-col-pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.95);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .event-col {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: 1.15rem 1rem 1.25rem;
   border-right: var(--border-thin);
   background: var(--bg);
-  transition: background 0.12s linear, color 0.12s linear;
   min-width: 0;
+  opacity: 0;
+  animation: event-col-pop-in 0.44s cubic-bezier(0.22, 1.32, 0.36, 1) forwards;
+  animation-delay: calc(var(--col-i, 0) * 60ms);
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1.35, 0.36, 1),
+    box-shadow 0.2s cubic-bezier(0.22, 1.35, 0.36, 1),
+    background 0.12s linear,
+    border-color 0.12s linear;
+  will-change: transform;
 }
 
-.event-col:hover {
+.event-col.is-entered,
+.event-col-rail.is-entered {
+  animation: none;
+  opacity: 1;
+}
+
+.event-col:hover,
+.event-col:focus-visible {
   background: var(--surface);
+  transform: translate(-4px, -10px) scale(1.015);
+  box-shadow: 7px 11px 0 var(--accent);
+  outline: 2px solid var(--line);
+  outline-offset: -2px;
+  z-index: 6;
 }
 
 .event-col-date {
@@ -2353,6 +2393,7 @@ img {
 
 /* Signature rotated vertical rail column ("No events / coming soon") */
 .event-col-rail {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -2360,12 +2401,34 @@ img {
   background: var(--surface);
   border-right: none;
   overflow: hidden;
-  transition: background 0.12s linear, color 0.12s linear;
+  opacity: 0;
+  animation: event-col-pop-in 0.44s cubic-bezier(0.22, 1.32, 0.36, 1) forwards;
+  animation-delay: calc(var(--col-i, 6) * 60ms);
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1.35, 0.36, 1),
+    box-shadow 0.2s cubic-bezier(0.22, 1.35, 0.36, 1),
+    background 0.12s linear,
+    color 0.12s linear;
 }
 
-.event-col-rail:hover {
+.event-col-rail:hover,
+.event-col-rail:focus-visible {
   background: var(--accent);
   color: var(--accent-ink);
+  transform: translate(-4px, -10px) scale(1.015);
+  box-shadow: 7px 11px 0 var(--ink);
+  outline: 2px solid var(--line);
+  outline-offset: -2px;
+  z-index: 6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-col,
+  .event-col-rail {
+    opacity: 1 !important;
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 .event-col-rail:hover .event-col-subdate {

@@ -83,7 +83,7 @@
           colsEl.style.gridTemplateColumns = "";
         }
 
-        const cardsHtml = filtered.map((ev) => {
+        const cardsHtml = filtered.map((ev, idx) => {
           const dm = dateMap[ev.id] || { short: ev.num, sub: ev.category };
           const excerpt = ev.description.length > 175
             ? ev.description.slice(0, 172).trim() + "..."
@@ -91,7 +91,7 @@
           const isLogoPoster = ev.id === "glitchcraft-002" || ev.id === "sandbox-v2";
           const thumbStyle = isLogoPoster ? 'style="object-fit:contain;background:#ffffff;padding:0.4rem;"' : "";
           return `
-            <a href="${ev.url}" class="event-col">
+            <a href="${ev.url}" class="event-col" style="--col-i:${idx};">
               <div>
                 <div class="event-col-date">${dm.short}</div>
                 <div class="event-col-subdate">${dm.sub}</div>
@@ -115,7 +115,7 @@
           : "";
 
         const railHtml = `
-          <a href="contact.html" class="event-col-rail" title="Stay tuned or collaborate on upcoming missions">
+          <a href="contact.html" class="event-col-rail" style="--col-i:${filtered.length};" title="Stay tuned or collaborate on upcoming missions">
             <div>
               <div class="event-col-date">TBD</div>
               <div class="event-col-subdate">Next Mission</div>
@@ -129,6 +129,9 @@
         `;
 
         colsEl.innerHTML = (filtered.length ? cardsHtml : emptyHtml) + railHtml;
+        colsEl.querySelectorAll(".event-col, .event-col-rail").forEach((el) => {
+          el.addEventListener("animationend", () => el.classList.add("is-entered"), { once: true });
+        });
       }
 
       document.querySelectorAll("#cat-filters .filter-chip").forEach((btn) => {
