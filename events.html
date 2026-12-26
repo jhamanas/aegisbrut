@@ -36,9 +36,18 @@
         </div>
       </section>
 
-      <!-- VERTICAL MULTI-COLUMN EVENTS CALENDAR STRIP -->
-      <section class="events-strip-scroll" aria-label="Events listing columns">
-        <div class="events-columns" id="events-columns"></div>
+      <!-- DRUM STATUS BAR (only visible when auto-drum engages on narrowed windows) -->
+      <div class="drum-hint" id="drum-hint" aria-live="polite">
+        <span>● DRUM AUTO-SCROLL ACTIVE — NO SCROLLBAR NEEDED</span>
+        <span>HOVER ANY CARD TO PAUSE</span>
+      </div>
+
+      <!-- VERTICAL MULTI-COLUMN EVENTS CALENDAR STRIP / CYLINDRICAL DRUM -->
+      <section class="events-strip-scroll" id="events-strip" aria-label="Events listing columns">
+        <div class="events-drum-track" id="events-drum-track">
+          <div class="events-columns" id="events-columns"></div>
+          <div class="events-columns events-columns-clone" id="events-columns-clone" aria-hidden="true"></div>
+        </div>
       </section>
     </main>
 
@@ -53,17 +62,62 @@
       let activeCat = "ALL";
       let query = "";
 
+      const stripEl = document.getElementById("events-strip");
+      const trackEl = document.getElementById("events-drum-track");
       const colsEl = document.getElementById("events-columns");
+      const cloneEl = document.getElementById("events-columns-clone");
+      const drumHint = document.getElementById("drum-hint");
       const countEl = document.getElementById("event-count");
 
       const dateMap = {
-        "glitchcraft-002": { short: "03/05", sub: "2026 · Tech Fest" },
-        "sandbox-v2":      { short: "03/07", sub: "2026 · Hackathon" },
-        "sandbox-v1":      { short: "03/01", sub: "2025 · Hackathon" },
-        "glitchcraft-001": { short: "02/27", sub: "2025 · Tech Fest" },
-        "aegis-ctf-2024":  { short: "09/18", sub: "2024 · Internal CTF" },
+        "glitchcraft-002":  { short: "03/05", sub: "2026 · Tech Fest" },
+        "sandbox-v2":       { short: "03/07", sub: "2026 · Hackathon" },
+        "sandbox-v1":       { short: "03/01", sub: "2025 · Hackathon" },
+        "glitchcraft-001":  { short: "02/27", sub: "2025 · Tech Fest" },
+        "aegis-ctf-2024":   { short: "09/18", sub: "2024 · Internal CTF" },
         "decipher-ctf-2024":{ short: "07/10", sub: "2024 · CTF" }
       };
+
+      const MIN_STATIC_COL_W = 185;
+      const RAIL_W = 170;
+
+      function syncDrumMode(itemCount) {
+        // Mobile stacks vertically — never drum on mobile
+        if (window.innerWidth <= 720 || itemCount === 0) {
+          stripEl.classList.remove("drum-active");
+          drumHint.classList.remove("visible");
+          colsEl.style.gridTemplateColumns = "";
+          cloneEl.innerHTML = "";
+          return;
+        }
+
+        const availW = stripEl.clientWidth - 20; // account for horizontal padding
+        const neededW = (itemCount * MIN_STATIC_COL_W) + RAIL_W;
+
+        if (neededW > availW) {
+          // Window is too narrow for all columns — engage cylindrical drum auto-scroll (no scrollbar!)
+          stripEl.classList.add("drum-active");
+          drumHint.classList.add("visible");
+          colsEl.style.gridTemplateColumns = "";
+          // Mirror columns cleanly into the clone track for a seamless infinite loop
+          cloneEl.innerHTML = colsEl.innerHTML;
+          cloneEl.querySelectorAll("a").forEach((a) => a.setAttribute("tabindex", "-1"));
+          cloneEl.querySelectorAll(".event-col, .event-col-rail").forEach((el) => el.classList.add("is-entered"));
+
+          // Scale speed gently with number of items (~52px/s)
+          const loopWidth = (itemCount * 245) + RAIL_W;
+          const durSec = Math.max(14, Math.round(loopWidth / 52));
+          trackEl.style.setProperty("--drum-duration", `${durSec}s`);
+        } else {
+          // Wide enough for full static calendar columns — no drum, no scrollbar
+          stripEl.classList.remove("drum-active");
+          drumHint.classList.remove("visible");
+          cloneEl.innerHTML = "";
+          colsEl.style.gridTemplateColumns = `repeat(${itemCount}, minmax(${MIN_STATIC_COL_W}px, 1fr)) ${RAIL_W}px`;
+        }
+      }
+
+      let lastCount = 0;
 
       function render() {
         const filtered = events.filter((ev) => {
@@ -72,16 +126,9 @@
           return matchCat && (!query || hay.includes(query));
         });
 
+        lastCount = filtered.length;
         countEl.textContent = `SHOWING ${String(filtered.length).padStart(2, "0")} / ${String(events.length).padStart(2, "0")}`;
-        const isFiltered = filtered.length < events.length;
-        colsEl.classList.toggle("is-filtered", isFiltered);
-        if (window.innerWidth > 720) {
-          colsEl.style.gridTemplateColumns = filtered.length
-            ? `repeat(${filtered.length}, minmax(185px, 1fr)) 170px`
-            : `1fr 170px`;
-        } else {
-          colsEl.style.gridTemplateColumns = "";
-        }
+        colsEl.classList.toggle("is-filtered", filtered.length < events.length);
 
         const cardsHtml = filtered.map((ev, idx) => {
           const dm = dateMap[ev.id] || { short: ev.num, sub: ev.category };
@@ -132,6 +179,8 @@
         colsEl.querySelectorAll(".event-col, .event-col-rail").forEach((el) => {
           el.addEventListener("animationend", () => el.classList.add("is-entered"), { once: true });
         });
+
+        syncDrumMode(filtered.length);
       }
 
       document.querySelectorAll("#cat-filters .filter-chip").forEach((btn) => {
@@ -148,9 +197,10 @@
         render();
       });
 
+      let resizeTimer;
       window.addEventListener("resize", () => {
-        colsEl.style.gridTemplateColumns = "";
-        render();
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => syncDrumMode(lastCount), 80);
       });
 
       render();

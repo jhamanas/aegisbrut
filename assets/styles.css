@@ -2236,13 +2236,115 @@ img {
 }
 
 .events-strip-scroll {
+  position: relative;
   overflow-x: auto;
   overflow-y: visible;
   border-bottom: var(--border);
   background: var(--surface-alt);
-  scrollbar-width: thin;
-  scrollbar-color: var(--ink) var(--surface);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   padding: 16px 10px 20px;
+}
+
+.events-strip-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Cylindrical drum mode (auto-enabled only when window is too narrow for all columns) */
+.events-strip-scroll.drum-active {
+  overflow: hidden;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Subtle left/right drum curvature shading only while rotating */
+.events-strip-scroll.drum-active::before,
+.events-strip-scroll.drum-active::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 48px;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.events-strip-scroll.drum-active::before {
+  left: 0;
+  background: linear-gradient(to right, var(--surface-alt), transparent);
+}
+
+.events-strip-scroll.drum-active::after {
+  right: 0;
+  background: linear-gradient(to left, var(--surface-alt), transparent);
+}
+
+.events-drum-track {
+  display: block;
+  width: 100%;
+}
+
+.events-strip-scroll.drum-active .events-drum-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: drum-scroll var(--drum-duration, 32s) linear infinite;
+}
+
+.events-strip-scroll.drum-active:hover .events-drum-track,
+.events-strip-scroll.drum-active:focus-within .events-drum-track {
+  animation-play-state: paused;
+}
+
+@keyframes drum-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.events-strip-scroll.drum-active .events-columns {
+  flex: 0 0 auto;
+  width: auto;
+  display: flex;
+  flex-wrap: nowrap;
+  border-right: none;
+}
+
+.events-strip-scroll.drum-active .events-columns .event-col {
+  width: 245px;
+  flex: 0 0 245px;
+}
+
+.events-strip-scroll.drum-active .events-columns .event-col-rail {
+  width: 170px;
+  flex: 0 0 170px;
+  border-right: var(--border-thin);
+}
+
+.events-columns-clone {
+  display: none;
+}
+
+.events-strip-scroll.drum-active .events-columns-clone {
+  display: flex;
+}
+
+.drum-hint {
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.45rem 1rem;
+  border-bottom: var(--border-thin);
+  background: var(--term-bg);
+  color: var(--term-ink);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.drum-hint.visible {
+  display: flex;
 }
 
 .events-columns {
@@ -2428,6 +2530,12 @@ img {
     opacity: 1 !important;
     animation: none !important;
     transition: none !important;
+  }
+  .events-strip-scroll.drum-active .events-drum-track {
+    animation: none !important;
+  }
+  .events-strip-scroll.drum-active {
+    overflow-x: auto !important;
   }
 }
 
