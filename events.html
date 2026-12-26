@@ -14,43 +14,32 @@
     <div id="site-header"></div>
 
     <main>
-      <section class="page-header">
-        <div class="page-header-main">
-          <span class="kicker"><span class="kicker-dot"></span> 02 / MISSIONS</span>
-          <h1 class="display page-title">EVENTS.</h1>
-        </div>
-        <div class="page-header-side">
-          <p style="margin:0;font-size:0.95rem;color:var(--ink-muted);">
-            All 6 flagship events from AEGIS — Glitchcraft 2.0 &amp; 1.0, SandBox V2.0 &amp; V1.0, AEGIS Internal CTF, and Decipher.
-          </p>
-          <div class="mono" style="font-size:0.78rem;font-weight:700;" id="event-count">SHOWING 06 / 06 EVENTS</div>
-        </div>
+      <!-- EDITORIAL INTRO BAND (SSHH-style) -->
+      <section class="events-intro-band">
+        <p class="events-intro-statement">
+          We are the official Cyber Security Club of DSCE Bengaluru — building, breaking, and defending year-round.
+          Browse our <span class="accent-inline">06 flagship hackathons, CTFs, and tech fests</span> below:
+        </p>
       </section>
 
-      <!-- GLITCHCRAFT 2.0 SPOTLIGHT BAR -->
-      <a href="glitchcraft.html" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1.1rem 1.5rem;border-bottom:var(--border);background:var(--accent-2);color:var(--accent-2-ink);">
-        <span class="mono" style="font-size:0.78rem;font-weight:700;">✦ FEATURED FEST: GLITCHCRAFT 2.0 — 07 SUB-EVENTS · ₹10,000+ PRIZE POOL · 5TH &amp; 6TH MARCH 2026</span>
-        <span class="mono" style="font-size:0.78rem;font-weight:700;text-decoration:underline;">OPEN FEST PAGE ↗</span>
-      </a>
-
+      <!-- COMPACT FILTER BAR -->
       <section class="filter-bar" aria-label="Filter events">
         <div class="chip-group" id="cat-filters">
-          <button type="button" class="filter-chip active" data-cat="ALL">ALL</button>
+          <button type="button" class="filter-chip active" data-cat="ALL">ALL (06)</button>
           <button type="button" class="filter-chip" data-cat="HACKATHON">HACKATHON</button>
           <button type="button" class="filter-chip" data-cat="CTF">CTF</button>
           <button type="button" class="filter-chip" data-cat="TECH FEST">TECH FEST</button>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
-          <input type="search" id="event-search" class="search-input" placeholder="SEARCH TITLE OR TRACK..." aria-label="Search events" />
-          <div class="chip-group">
-            <button type="button" class="filter-chip active" id="view-table" data-view="table">TABLE</button>
-            <button type="button" class="filter-chip" id="view-grid" data-view="grid">GRID</button>
-          </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
+          <input type="search" id="event-search" class="search-input" placeholder="SEARCH EVENT OR TRACK..." aria-label="Search events" />
+          <span class="mono" style="font-size:0.74rem;font-weight:700;" id="event-count">SHOWING 06 / 06</span>
         </div>
       </section>
 
-      <section id="events-list" class="featured-rows" style="border-bottom:var(--border);"></section>
-      <section id="events-grid" class="poster-grid hidden"></section>
+      <!-- VERTICAL MULTI-COLUMN EVENTS CALENDAR STRIP -->
+      <section class="events-strip-scroll" aria-label="Events listing columns">
+        <div class="events-columns" id="events-columns"></div>
+      </section>
     </main>
 
     <div id="site-footer"></div>
@@ -62,68 +51,84 @@
     (function () {
       const events = window.AEGIS_DATA.events;
       let activeCat = "ALL";
-      let activeView = "table";
       let query = "";
 
-      const listEl = document.getElementById("events-list");
-      const gridEl = document.getElementById("events-grid");
+      const colsEl = document.getElementById("events-columns");
       const countEl = document.getElementById("event-count");
+
+      const dateMap = {
+        "glitchcraft-002": { short: "03/05", sub: "2026 · Tech Fest" },
+        "sandbox-v2":      { short: "03/07", sub: "2026 · Hackathon" },
+        "sandbox-v1":      { short: "03/01", sub: "2025 · Hackathon" },
+        "glitchcraft-001": { short: "02/27", sub: "2025 · Tech Fest" },
+        "aegis-ctf-2024":  { short: "09/18", sub: "2024 · Internal CTF" },
+        "decipher-ctf-2024":{ short: "07/10", sub: "2024 · CTF" }
+      };
 
       function render() {
         const filtered = events.filter((ev) => {
           const matchCat = activeCat === "ALL" || ev.category === activeCat;
-          const hay = `${ev.title} ${ev.category} ${ev.tagline} ${ev.tracks.join(" ")} ${ev.date} ${ev.code}`.toLowerCase();
+          const hay = `${ev.title} ${ev.category} ${ev.tagline} ${ev.description} ${ev.tracks.join(" ")} ${ev.date} ${ev.code}`.toLowerCase();
           return matchCat && (!query || hay.includes(query));
         });
 
-        countEl.textContent = `SHOWING ${String(filtered.length).padStart(2, "0")} / ${String(events.length).padStart(2, "0")} EVENTS`;
-
-        if (!filtered.length) {
-          const empty = `<div class="pad-lg mono">NO MATCHING EVENTS FOUND.</div>`;
-          listEl.innerHTML = empty;
-          gridEl.innerHTML = empty;
+        countEl.textContent = `SHOWING ${String(filtered.length).padStart(2, "0")} / ${String(events.length).padStart(2, "0")}`;
+        const isFiltered = filtered.length < events.length;
+        colsEl.classList.toggle("is-filtered", isFiltered);
+        if (window.innerWidth > 720) {
+          colsEl.style.gridTemplateColumns = filtered.length
+            ? `repeat(${filtered.length}, minmax(185px, 1fr)) 170px`
+            : `1fr 170px`;
         } else {
-          listEl.innerHTML = filtered.map((ev) => `
-            <a href="${ev.url}" class="event-row">
-              <div class="event-row-num">${ev.num}</div>
-              <div class="event-row-info" style="flex-direction:row;align-items:center;justify-content:flex-start;gap:1rem;">
-                <img src="${window.optimizeCloudinary(ev.thumbnail, 320)}" alt="${ev.title}" class="event-row-thumb" loading="lazy" />
-                <div>
-                  <div class="event-row-title">${ev.title}</div>
-                  <div class="event-row-meta">${ev.typeLabel} · ${ev.date} · ${ev.duration}</div>
-                </div>
-              </div>
-              <div class="event-row-desc">
-                <span>${ev.tagline}</span>
-                <div class="tag-row">
-                  ${ev.tracks.slice(0, 3).map((t) => `<span class="tag">${t}</span>`).join("")}
-                </div>
-              </div>
-              <div class="event-row-arrow">↗</div>
-            </a>
-          `).join("");
-
-          gridEl.innerHTML = filtered.map((ev) => `
-            <a href="${ev.url}" class="poster-card">
-              <div>
-                <img src="${window.optimizeCloudinary(ev.thumbnail, 640)}" alt="${ev.title}" class="event-thumb" loading="lazy" />
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
-                  <span class="mono" style="font-size:0.72rem;font-weight:700;">${ev.code}</span>
-                  <span class="tag">${ev.duration}</span>
-                </div>
-                <h2 class="display" style="font-size:2.1rem;line-height:0.95;">${ev.title}</h2>
-                <div class="mono" style="font-size:0.72rem;font-weight:700;margin-top:0.4rem;">${ev.date}</div>
-                <p style="font-size:0.88rem;margin:0.7rem 0 0;">${ev.tagline}</p>
-              </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid currentColor;padding-top:0.7rem;font-family:var(--font-mono);font-size:0.74rem;font-weight:700;">
-                <span>OPEN DOSSIER</span><span>↗</span>
-              </div>
-            </a>
-          `).join("");
+          colsEl.style.gridTemplateColumns = "";
         }
 
-        listEl.classList.toggle("hidden", activeView !== "table");
-        gridEl.classList.toggle("hidden", activeView !== "grid");
+        const cardsHtml = filtered.map((ev) => {
+          const dm = dateMap[ev.id] || { short: ev.num, sub: ev.category };
+          const excerpt = ev.description.length > 175
+            ? ev.description.slice(0, 172).trim() + "..."
+            : ev.description;
+          const isLogoPoster = ev.id === "glitchcraft-002" || ev.id === "sandbox-v2";
+          const thumbStyle = isLogoPoster ? 'style="object-fit:contain;background:#ffffff;padding:0.4rem;"' : "";
+          return `
+            <a href="${ev.url}" class="event-col">
+              <div>
+                <div class="event-col-date">${dm.short}</div>
+                <div class="event-col-subdate">${dm.sub}</div>
+                <img src="${window.optimizeCloudinary(ev.thumbnail, 480)}" alt="${ev.title}" class="event-col-thumb" ${thumbStyle} />
+                <h2 class="event-col-title">${ev.title}</h2>
+                <p class="event-col-desc">${excerpt}</p>
+              </div>
+              <div class="event-col-foot">
+                <span style="color:var(--ink-muted);">${ev.duration} · ${ev.format}</span>
+                <span class="event-col-cta">
+                  <span>${ev.id === "glitchcraft-002" ? "07 SUB-EVENTS" : "OPEN DOSSIER"}</span>
+                  <span>↗</span>
+                </span>
+              </div>
+            </a>
+          `;
+        }).join("");
+
+        const emptyHtml = !filtered.length
+          ? `<div class="pad-lg mono" style="display:flex;align-items:center;">NO MATCHING EVENTS FOUND. TRY CLEARING FILTERS.</div>`
+          : "";
+
+        const railHtml = `
+          <a href="contact.html" class="event-col-rail" title="Stay tuned or collaborate on upcoming missions">
+            <div>
+              <div class="event-col-date">TBD</div>
+              <div class="event-col-subdate">Next Mission</div>
+            </div>
+            <div class="rail-rotated-wrap">
+              <div class="rail-rotated-text">
+                More missions<br>coming soon —<br>stay tuned ↗
+              </div>
+            </div>
+          </a>
+        `;
+
+        colsEl.innerHTML = (filtered.length ? cardsHtml : emptyHtml) + railHtml;
       }
 
       document.querySelectorAll("#cat-filters .filter-chip").forEach((btn) => {
@@ -135,17 +140,13 @@
         });
       });
 
-      document.querySelectorAll("[data-view]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("[data-view]").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          activeView = btn.dataset.view;
-          render();
-        });
-      });
-
       document.getElementById("event-search").addEventListener("input", (e) => {
         query = e.target.value.trim().toLowerCase();
+        render();
+      });
+
+      window.addEventListener("resize", () => {
+        colsEl.style.gridTemplateColumns = "";
         render();
       });
 

@@ -2214,6 +2214,207 @@ img {
   font-size: 0.76rem;
 }
 
+/* EVENTS CALENDAR-COLUMN LAYOUT (SSHH-inspired brutalist vertical strip) */
+.events-intro-band {
+  padding: 1.85rem 1.65rem 1.6rem;
+  border-bottom: var(--border);
+  background: var(--bg);
+}
+
+.events-intro-statement {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 2.75vw, 2.35rem);
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  max-width: 1180px;
+  margin: 0;
+}
+
+.events-intro-statement .accent-inline {
+  color: var(--accent);
+}
+
+.events-strip-scroll {
+  overflow-x: auto;
+  border-bottom: var(--border);
+  background: var(--bg);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink) var(--surface);
+}
+
+.events-columns {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(185px, 1fr)) 170px;
+  min-height: 580px;
+  align-items: stretch;
+}
+
+.events-columns.is-filtered {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.event-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.15rem 1rem 1.25rem;
+  border-right: var(--border-thin);
+  background: var(--bg);
+  transition: background 0.12s linear, color 0.12s linear;
+  min-width: 0;
+}
+
+.event-col:hover {
+  background: var(--surface);
+}
+
+.event-col-date {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: clamp(1.9rem, 2.6vw, 2.45rem);
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  transition: color 0.12s linear;
+}
+
+.event-col:hover .event-col-date {
+  color: var(--accent);
+}
+
+.event-col-subdate {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-top: 0.28rem;
+  margin-bottom: 0.95rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.event-col-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: var(--border-thin);
+  filter: var(--img-filter);
+  background: #141414;
+  margin-bottom: 0.95rem;
+  transition: filter 0.16s linear, transform 0.2s ease;
+}
+
+.event-col:hover .event-col-thumb {
+  filter: grayscale(0%) contrast(1.06);
+}
+
+.event-col-title {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1.16rem;
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  margin: 0 0 0.65rem;
+}
+
+.event-col-desc {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  margin: 0;
+  flex: 1;
+}
+
+.event-col-foot {
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.event-col-cta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.2rem;
+  color: var(--ink);
+}
+
+.event-col:hover .event-col-cta {
+  color: var(--accent);
+}
+
+/* Signature rotated vertical rail column ("No events / coming soon") */
+.event-col-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.15rem 1rem 1.25rem;
+  background: var(--surface);
+  border-right: none;
+  overflow: hidden;
+  transition: background 0.12s linear, color 0.12s linear;
+}
+
+.event-col-rail:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.event-col-rail:hover .event-col-subdate {
+  color: var(--accent-ink);
+}
+
+.rail-rotated-wrap {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 1.5rem 0 0.25rem;
+}
+
+.rail-rotated-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: clamp(1.35rem, 1.9vw, 1.75rem);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .events-columns,
+  .events-columns.is-filtered {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  .event-col {
+    border-right: none;
+    border-bottom: var(--border);
+  }
+  .event-col-rail {
+    border-bottom: none;
+  }
+  .rail-rotated-wrap {
+    justify-content: flex-start;
+    padding: 0.5rem 0 0;
+  }
+  .rail-rotated-text {
+    writing-mode: horizontal-tb;
+    transform: none;
+    white-space: normal;
+  }
+}
+
 /* PRINT PASS */
 @media print {
   body * { visibility: hidden; }
