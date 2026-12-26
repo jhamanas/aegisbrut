@@ -165,7 +165,7 @@
                   </div>
                   <div class="avatar-photo-wrap">
                     ${imgSrc
-                      ? `<img src="${esc(imgSrc)}" alt="${esc(m.name)}" loading="lazy" style="object-position:${esc(m.imagePosition)};" onerror="this.remove();this.parentNode.textContent='${initials(m.name)}';" />`
+                      ? `<img src="${esc(imgSrc)}" alt="${esc(m.name)}" loading="lazy" style="object-position:${esc(m.imagePosition === "center top" ? "50% 22%" : m.imagePosition)};" onerror="this.remove();this.parentNode.textContent='${initials(m.name)}';" />`
                       : `<span>${initials(m.name)}</span>`}
                   </div>
                   <div>

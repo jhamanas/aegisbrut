@@ -302,6 +302,7 @@
         shell.classList.add("open");
         shell.setAttribute("aria-hidden", "false");
         openBtn.setAttribute("aria-expanded", "true");
+        visual.classList.add("has-open-shell");
         visual.classList.remove("is-shell-trigger");
         visual.removeAttribute("tabindex");
         runBootSequence();
@@ -315,6 +316,7 @@
         shell.classList.remove("open");
         shell.setAttribute("aria-hidden", "true");
         openBtn.setAttribute("aria-expanded", "false");
+        visual.classList.remove("has-open-shell");
         visual.classList.add("is-shell-trigger");
         visual.setAttribute("tabindex", "0");
         input.blur();

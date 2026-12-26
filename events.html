@@ -16,10 +16,10 @@
     <main>
       <!-- EDITORIAL INTRO BAND (SSHH-style) -->
       <section class="events-intro-band">
-        <p class="events-intro-statement">
+        <h1 class="events-intro-statement">
           We are the official Cyber Security Club of DSCE Bengaluru — building, breaking, and defending year-round.
           Browse our <span class="accent-inline">06 flagship hackathons, CTFs, and tech fests</span> below:
-        </p>
+        </h1>
       </section>
 
       <!-- COMPACT FILTER BAR -->
@@ -30,9 +30,9 @@
           <button type="button" class="filter-chip" data-cat="CTF">CTF</button>
           <button type="button" class="filter-chip" data-cat="TECH FEST">TECH FEST</button>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
+        <div class="filter-tools">
           <input type="search" id="event-search" class="search-input" placeholder="SEARCH EVENT OR TRACK..." aria-label="Search events" />
-          <span class="mono" style="font-size:0.74rem;font-weight:700;" id="event-count">SHOWING 06 / 06</span>
+          <span class="mono" style="font-size:0.72rem;font-weight:700;" id="event-count">SHOWING 06 / 06</span>
         </div>
       </section>
 
@@ -160,7 +160,7 @@
         const isMobile = window.innerWidth <= 720;
         const availW = stripEl.clientWidth - (isMobile ? 0 : 20);
         const minNeededW = isMobile
-          ? (itemCount * 238) + 138
+          ? (itemCount * 260) + 150
           : (itemCount * MIN_STATIC_COL_W) + RAIL_W;
 
         if (minNeededW > availW) {

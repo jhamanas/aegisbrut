@@ -143,8 +143,17 @@
     if (burger && drawer) {
       burger.addEventListener("click", () => {
         const open = drawer.classList.toggle("open");
+        document.body.classList.toggle("menu-open", open);
         burger.setAttribute("aria-expanded", String(open));
         burger.textContent = open ? "CLOSE [×]" : "MENU [+]";
+      });
+      drawer.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          drawer.classList.remove("open");
+          document.body.classList.remove("menu-open");
+          burger.setAttribute("aria-expanded", "false");
+          burger.textContent = "MENU [+]";
+        });
       });
     }
   }
