@@ -218,21 +218,42 @@
         }
       }
 
-      // Pause whenever cursor leaves the browser window or window loses focus
+      // Pause reliably whenever cursor leaves the browser window or window loses focus
       function setWindowActive(active) {
         if (cursorInWindow === active) return;
         cursorInWindow = active;
         updateStatus();
       }
 
+      function handleExitEvent(e) {
+        if (!e.relatedTarget && !e.toElement) {
+          setWindowActive(false);
+        }
+      }
+
+      function handlePointerInside(e) {
+        const inside =
+          e.clientX >= 0 &&
+          e.clientY >= 0 &&
+          e.clientX <= window.innerWidth &&
+          e.clientY <= window.innerHeight;
+        setWindowActive(inside);
+      }
+
       document.documentElement.addEventListener("mouseleave", () => setWindowActive(false));
-      document.documentElement.addEventListener("mouseenter", () => setWindowActive(true));
-      document.addEventListener("mousemove", () => {
-        if (!cursorInWindow) setWindowActive(true);
-      }, { passive: true });
+      document.documentElement.addEventListener("pointerleave", () => setWindowActive(false));
+      document.addEventListener("mouseout", handleExitEvent);
+      document.addEventListener("pointerout", handleExitEvent);
+      document.addEventListener("mousemove", handlePointerInside, { passive: true });
+      document.addEventListener("pointermove", handlePointerInside, { passive: true });
       window.addEventListener("blur", () => setWindowActive(false));
-      window.addEventListener("focus", () => setWindowActive(true));
-      document.addEventListener("visibilitychange", updateStatus);
+      window.addEventListener("focus", () => {
+        if (document.visibilityState === "visible") setWindowActive(true);
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) setWindowActive(false);
+        else updateStatus();
+      });
 
       // Hovering strip pauses so cards can be popped up & clicked cleanly
       stripEl.addEventListener("mouseenter", () => { cardHovered = true; updateStatus(); });
