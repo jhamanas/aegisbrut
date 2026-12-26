@@ -2288,17 +2288,11 @@ img {
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: drum-scroll var(--drum-duration, 32s) linear infinite;
+  cursor: grab;
 }
 
-.events-strip-scroll.drum-active:hover .events-drum-track,
-.events-strip-scroll.drum-active:focus-within .events-drum-track {
-  animation-play-state: paused;
-}
-
-@keyframes drum-scroll {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
+.events-strip-scroll.drum-active.is-dragging .events-drum-track {
+  cursor: grabbing;
 }
 
 .events-strip-scroll.drum-active .events-columns {
@@ -2332,19 +2326,45 @@ img {
   display: none;
   justify-content: space-between;
   align-items: center;
-  padding: 0.45rem 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
   border-bottom: var(--border-thin);
   background: var(--term-bg);
   color: var(--term-ink);
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .drum-hint.visible {
   display: flex;
+}
+
+.drum-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.drum-btn {
+  background: transparent;
+  color: #eceae3;
+  border: 1px solid rgba(236, 234, 227, 0.4);
+  padding: 0.22rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.drum-btn:hover,
+.drum-btn.active {
+  background: var(--term-ink);
+  color: #090a08;
+  border-color: var(--term-ink);
 }
 
 .events-columns {
