@@ -36,18 +36,7 @@
         </div>
       </section>
 
-      <!-- DRUM STATUS + CONTROLS (only visible when narrowed window engages drum) -->
-      <div class="drum-hint" id="drum-hint" aria-live="polite">
-        <span id="drum-status-text">● DRUM ACTIVE — BOTH-WAYS AUTO-SCROLL</span>
-        <div class="drum-controls">
-          <button type="button" class="drum-btn" data-drum-mode="rev" title="Roll reverse (left to right)">◀ REV</button>
-          <button type="button" class="drum-btn active" data-drum-mode="both" title="Auto-alternate both directions">⇄ BOTH</button>
-          <button type="button" class="drum-btn" data-drum-mode="fwd" title="Roll forward (right to left)">FWD ▶</button>
-          <button type="button" class="drum-btn" id="drum-pause-btn" title="Pause / Resume">❚❚ PAUSE</button>
-        </div>
-      </div>
-
-      <!-- VERTICAL MULTI-COLUMN EVENTS CALENDAR STRIP / CYLINDRICAL DRUM -->
+      <!-- VERTICAL MULTI-COLUMN EVENTS CALENDAR STRIP / ZONE-CONTROLLED DRUM -->
       <section class="events-strip-scroll" id="events-strip" aria-label="Events listing columns">
         <div class="events-drum-track" id="events-drum-track">
           <div class="events-columns" id="events-columns"></div>
@@ -71,9 +60,6 @@
       const trackEl = document.getElementById("events-drum-track");
       const colsEl = document.getElementById("events-columns");
       const cloneEl = document.getElementById("events-columns-clone");
-      const drumHint = document.getElementById("drum-hint");
-      const drumStatus = document.getElementById("drum-status-text");
-      const drumPauseBtn = document.getElementById("drum-pause-btn");
       const countEl = document.getElementById("event-count");
 
       const dateMap = {
@@ -87,42 +73,22 @@
 
       const MIN_STATIC_COL_W = 185;
       const RAIL_W = 170;
-      const SPEED_PX_PER_SEC = 185; // snappy drum speed (~3.5× faster than before)
-      const BOTH_FLIP_AFTER_PX = 950; // distance rolled each way in BOTH mode before smoothly reversing
+      const MAX_SPEED = 360; // px/s near left/right edges of the events zone
+      const DEAD_ZONE = 0.14; // center ±14% stays still so you can click easily
 
-      // Drum engine state
       const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       let drumActive = false;
-      let drumMode = "both";   // "both" | "fwd" | "rev"
-      let dir = -1;            // -1 = scroll left (forward), +1 = scroll right (reverse)
-      let offset = 0;          // current translateX px within [-loopW, 0)
-      let travelled = 0;       // px travelled since last direction flip in "both" mode
-      let loopW = 1;           // width of one full column set
+      let cursorInZone = false;
+      let velocity = 0; // negative = scroll left (forward), positive = scroll right (reverse)
+      let offset = 0;
+      let loopW = 1;
       let lastTs = 0;
       let rafId = null;
 
-      let cursorInWindow = true;
-      let cardHovered = false;
-      let manualPaused = false;
       let isDragging = false;
       let dragStartX = 0;
       let dragStartOffset = 0;
       let dragMoved = false;
-
-      function updateStatus() {
-        if (!drumActive) return;
-        if (manualPaused) {
-          drumStatus.textContent = "❚❚ DRUM PAUSED";
-        } else if (!cursorInWindow || document.hidden) {
-          drumStatus.textContent = "❚❚ PAUSED — CURSOR OUTSIDE WINDOW";
-        } else if (cardHovered) {
-          drumStatus.textContent = "❚❚ PAUSED — HOVERING CARD";
-        } else if (drumMode === "both") {
-          drumStatus.textContent = `● DRUM ROLLING ${dir < 0 ? "◀" : "▶"} (BOTH WAYS · ${SPEED_PX_PER_SEC}PX/S)`;
-        } else {
-          drumStatus.textContent = `● DRUM ROLLING ${dir < 0 ? "FORWARD ▶" : "REVERSE ◀"} (${SPEED_PX_PER_SEC}PX/S)`;
-        }
-      }
 
       function wrapOffset() {
         if (loopW <= 0) return;
@@ -139,18 +105,8 @@
         const dt = Math.min(0.05, (ts - lastTs) / 1000);
         lastTs = ts;
 
-        const shouldRun = !reduceMotion && !manualPaused && cursorInWindow && !cardHovered && !isDragging && !document.hidden;
-        if (shouldRun && loopW > 0) {
-          const step = SPEED_PX_PER_SEC * dt;
-          offset += dir * step;
-          if (drumMode === "both") {
-            travelled += step;
-            if (travelled >= BOTH_FLIP_AFTER_PX) {
-              travelled = 0;
-              dir = -dir;
-              updateStatus();
-            }
-          }
+        if (!reduceMotion && cursorInZone && !isDragging && !document.hidden && velocity !== 0 && loopW > 0) {
+          offset += velocity * dt;
           wrapOffset();
           trackEl.style.transform = `translate3d(${offset}px, 0, 0)`;
         }
@@ -170,8 +126,9 @@
           cancelAnimationFrame(rafId);
           rafId = null;
         }
+        velocity = 0;
+        cursorInZone = false;
         offset = 0;
-        travelled = 0;
         trackEl.style.transform = "";
       }
 
@@ -179,7 +136,6 @@
         if (window.innerWidth <= 720 || itemCount === 0) {
           drumActive = false;
           stripEl.classList.remove("drum-active");
-          drumHint.classList.remove("visible");
           colsEl.style.gridTemplateColumns = "";
           cloneEl.innerHTML = "";
           stopEngine();
@@ -193,7 +149,6 @@
           const wasActive = drumActive;
           drumActive = true;
           stripEl.classList.add("drum-active");
-          drumHint.classList.add("visible");
           colsEl.style.gridTemplateColumns = "";
 
           cloneEl.innerHTML = colsEl.innerHTML;
@@ -201,79 +156,77 @@
           cloneEl.querySelectorAll(".event-col, .event-col-rail").forEach((el) => el.classList.add("is-entered"));
 
           loopW = colsEl.getBoundingClientRect().width || ((itemCount * 245) + RAIL_W);
-          if (!wasActive) {
-            offset = 0;
-            travelled = 0;
-          }
+          if (!wasActive) offset = 0;
           wrapOffset();
-          updateStatus();
           startEngine();
         } else {
           drumActive = false;
           stripEl.classList.remove("drum-active");
-          drumHint.classList.remove("visible");
           cloneEl.innerHTML = "";
           colsEl.style.gridTemplateColumns = `repeat(${itemCount}, minmax(${MIN_STATIC_COL_W}px, 1fr)) ${RAIL_W}px`;
           stopEngine();
         }
       }
 
-      // Pause reliably whenever cursor leaves the browser window or window loses focus
-      function setWindowActive(active) {
-        if (cursorInWindow === active) return;
-        cursorInWindow = active;
-        updateStatus();
-      }
-
-      function handleExitEvent(e) {
-        if (!e.relatedTarget && !e.toElement) {
-          setWindowActive(false);
+      // Zone-controlled bi-directional drum:
+      // Moves ONLY when cursor is inside #events-strip.
+      // Left side rolls right (reverse), right side rolls left (forward), center pauses for easy clicking.
+      function updateVelocityFromPointer(clientX) {
+        if (!drumActive) return;
+        const rect = stripEl.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const rel = ((clientX - rect.left) / rect.width) * 2 - 1; // -1 (left edge) .. +1 (right edge)
+        if (Math.abs(rel) <= DEAD_ZONE) {
+          velocity = 0;
+        } else {
+          const mag = (Math.abs(rel) - DEAD_ZONE) / (1 - DEAD_ZONE);
+          const eased = mag * (0.45 + 0.55 * mag); // responsive yet smooth near edges
+          velocity = (rel > 0 ? -1 : 1) * eased * MAX_SPEED;
         }
       }
 
-      function handlePointerInside(e) {
-        const inside =
-          e.clientX >= 0 &&
-          e.clientY >= 0 &&
-          e.clientX <= window.innerWidth &&
-          e.clientY <= window.innerHeight;
-        setWindowActive(inside);
-      }
-
-      document.documentElement.addEventListener("mouseleave", () => setWindowActive(false));
-      document.documentElement.addEventListener("pointerleave", () => setWindowActive(false));
-      document.addEventListener("mouseout", handleExitEvent);
-      document.addEventListener("pointerout", handleExitEvent);
-      document.addEventListener("mousemove", handlePointerInside, { passive: true });
-      document.addEventListener("pointermove", handlePointerInside, { passive: true });
-      window.addEventListener("blur", () => setWindowActive(false));
-      window.addEventListener("focus", () => {
-        if (document.visibilityState === "visible") setWindowActive(true);
+      stripEl.addEventListener("pointerenter", (e) => {
+        if (!drumActive) return;
+        cursorInZone = true;
+        updateVelocityFromPointer(e.clientX);
       });
+
+      stripEl.addEventListener("pointermove", (e) => {
+        if (!drumActive || isDragging) return;
+        cursorInZone = true;
+        updateVelocityFromPointer(e.clientX);
+      });
+
+      stripEl.addEventListener("pointerleave", () => {
+        cursorInZone = false;
+        velocity = 0;
+      });
+
+      window.addEventListener("blur", () => {
+        cursorInZone = false;
+        velocity = 0;
+      });
+
       document.addEventListener("visibilitychange", () => {
-        if (document.hidden) setWindowActive(false);
-        else updateStatus();
+        if (document.hidden) {
+          cursorInZone = false;
+          velocity = 0;
+        }
       });
 
-      // Hovering strip pauses so cards can be popped up & clicked cleanly
-      stripEl.addEventListener("mouseenter", () => { cardHovered = true; updateStatus(); });
-      stripEl.addEventListener("mouseleave", () => { cardHovered = false; updateStatus(); });
-
-      // Wheel scrolls the drum manually in either direction when active
+      // Mouse wheel spins either way when hovering the events zone
       stripEl.addEventListener("wheel", (e) => {
         if (!drumActive) return;
         const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
         if (Math.abs(delta) > 0) {
           e.preventDefault();
-          offset -= delta * 1.1;
-          dir = delta > 0 ? -1 : 1;
+          offset -= delta * 1.15;
           wrapOffset();
           trackEl.style.transform = `translate3d(${offset}px, 0, 0)`;
-          updateStatus();
         }
       }, { passive: false });
 
-      // Drag to spin the drum either way
+      // Click-drag spins either way
       stripEl.addEventListener("pointerdown", (e) => {
         if (!drumActive) return;
         isDragging = true;
@@ -282,48 +235,28 @@
         dragStartOffset = offset;
         stripEl.classList.add("is-dragging");
       });
+
       window.addEventListener("pointermove", (e) => {
         if (!isDragging || !drumActive) return;
         const dx = e.clientX - dragStartX;
         if (Math.abs(dx) > 6) dragMoved = true;
         offset = dragStartOffset + dx;
-        if (dx !== 0) dir = dx > 0 ? 1 : -1;
         wrapOffset();
         trackEl.style.transform = `translate3d(${offset}px, 0, 0)`;
       });
+
       window.addEventListener("pointerup", () => {
         if (!isDragging) return;
         isDragging = false;
         stripEl.classList.remove("is-dragging");
       });
+
       stripEl.addEventListener("click", (e) => {
         if (dragMoved) {
           e.preventDefault();
           dragMoved = false;
         }
       }, true);
-
-      // Direction & pause buttons
-      document.querySelectorAll("[data-drum-mode]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("[data-drum-mode]").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          drumMode = btn.dataset.drumMode;
-          travelled = 0;
-          if (drumMode === "fwd") dir = -1;
-          if (drumMode === "rev") dir = 1;
-          manualPaused = false;
-          drumPauseBtn.textContent = "❚❚ PAUSE";
-          updateStatus();
-        });
-      });
-
-      drumPauseBtn.addEventListener("click", () => {
-        manualPaused = !manualPaused;
-        drumPauseBtn.textContent = manualPaused ? "▶ PLAY" : "❚❚ PAUSE";
-        drumPauseBtn.classList.toggle("active", manualPaused);
-        updateStatus();
-      });
 
       let lastCount = 0;
 
