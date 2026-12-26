@@ -128,8 +128,7 @@
         <a href="members.html" class="${isActive("members.html")}"><span>03 MEMBERS</span><span>↗</span></a>
         <a href="achievements.html" class="${isActive("achievements.html")}"><span>04 ACHIEVEMENTS</span><span>↗</span></a>
         <a href="gallery.html" class="${isActive("gallery.html")}"><span>05 GALLERY</span><span>↗</span></a>
-        <a href="glitchcraft.html" class="${isActive("glitchcraft.html")}"><span>06 GLITCHCRAFT 2.0</span><span>↗</span></a>
-        <a href="contact.html" class="${isActive("contact.html")}"><span>07 CONTACT AEGIS</span><span>↗</span></a>
+        <a href="contact.html" class="${isActive("contact.html")}"><span>06 CONTACT AEGIS</span><span>↗</span></a>
         <button type="button" onclick="window.toggleAegisTheme()">
           <span>SWITCH MODE</span><span data-mode-label>ACID DARK</span>
         </button>
