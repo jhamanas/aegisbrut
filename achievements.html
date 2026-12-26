@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Achievements · AEGIS Cyber Security Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="site-shell">
+    <div id="site-header"></div>
+
+    <main>
+      <section class="page-header">
+        <div class="page-header-main">
+          <span class="kicker"><span class="kicker-dot"></span> 04 / LEGACY HALL OF FAME</span>
+          <h1 class="display page-title">WINS &amp;<br>PODIUMS.</h1>
+        </div>
+        <div class="page-header-side" style="background:var(--accent-2);color:var(--accent-2-ink);">
+          <div class="display" style="font-size:4.2rem;line-height:0.9;">07</div>
+          <div class="mono" style="font-size:0.76rem;font-weight:700;">
+            NATIONAL HACKATHONS, CAMPUS TITLES, AND STATE/NATIONAL ATHLETICS (2024–2025).
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE WIN MATRIX -->
+      <section class="matrix-section">
+        <div class="matrix-panel">
+          <span class="kicker"><span class="kicker-dot"></span> IMPACT MATRIX (CLICK OR HOVER A ROW)</span>
+          <h2 class="display" style="font-size:2.3rem;margin-top:0.35rem;">PODIUM INTENSITY</h2>
+          <div class="matrix-grid" id="win-matrix"></div>
+          <div class="mono" style="display:flex;justify-content:space-between;font-size:0.68rem;color:var(--ink-muted);margin-top:0.75rem;">
+            <span>CAMPUS</span><span>NATIONAL PODIUM</span>
+          </div>
+        </div>
+        <div class="matrix-side">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="kicker">SELECTED ACHIEVEMENT</span>
+            <span id="matrix-asterisk"></span>
+          </div>
+          <div class="matrix-detail-box" id="matrix-detail"></div>
+          <span class="mono" style="font-size:0.72rem;font-weight:700;">VERIFIED FROM AEGIS CLUB ARCHIVE.</span>
+        </div>
+      </section>
+
+      <section class="filter-bar">
+        <div class="chip-group" id="win-filters">
+          <button type="button" class="filter-chip active" data-cat="ALL">ALL (07)</button>
+          <button type="button" class="filter-chip" data-cat="HACKATHON">HACKATHONS (05)</button>
+          <button type="button" class="filter-chip" data-cat="SPORTS">SPORTS (02)</button>
+        </div>
+        <span class="mono" style="font-size:0.74rem;font-weight:700;" id="win-count">SHOWING 07 ENTRIES</span>
+      </section>
+
+      <section id="wins-list" class="featured-rows" style="border-bottom:var(--border);"></section>
+    </main>
+
+    <div id="site-footer"></div>
+  </div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    (function () {
+      const wins = window.AEGIS_DATA.achievements;
+      document.getElementById("matrix-asterisk").innerHTML = window.AEGIS_ICONS.asterisk;
+
+      const matrixEl = document.getElementById("win-matrix");
+      const detailEl = document.getElementById("matrix-detail");
+      const listEl = document.getElementById("wins-list");
+      const countEl = document.getElementById("win-count");
+
+      function selectDetail(w) {
+        detailEl.innerHTML = `
+          <img src="${window.optimizeCloudinary(w.image, 720)}" alt="${w.title}" class="achv-photo" />
+          <span class="tag tag-yellow">${w.result} · ${w.year}</span>
+          <h3 class="display" style="font-size:1.85rem;margin:0.55rem 0 0.3rem;line-height:0.95;">${w.title}</h3>
+          <p style="margin:0 0 0.65rem;font-size:0.88rem;">${w.description}</p>
+          <div class="mono" style="font-size:0.7rem;font-weight:700;color:var(--ink-muted);">
+            ACHIEVED BY: ${w.members.join(" · ")}
+          </div>
+        `;
+      }
+
+      matrixEl.innerHTML = wins.map((w, i) => `
+        <div class="matrix-row" data-idx="${i}">
+          <span class="matrix-row-label">${w.num} ${w.shortLabel}</span>
+          <div class="matrix-blocks">
+            ${w.matrixScore.map((b) => `<span class="m-cell ${b ? "filled" : ""}"></span>`).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      matrixEl.querySelectorAll(".matrix-row").forEach((row) => {
+        const w = wins[Number(row.dataset.idx)];
+        row.addEventListener("mouseenter", () => selectDetail(w));
+        row.addEventListener("click", () => selectDetail(w));
+      });
+      selectDetail(wins[0]);
+
+      function renderList(cat) {
+        const filtered = cat === "ALL" ? wins : wins.filter((w) => w.category === cat);
+        countEl.textContent = `SHOWING ${String(filtered.length).padStart(2, "0")} ENTRIES`;
+        listEl.innerHTML = filtered.map((w) => `
+          <div class="event-row" style="cursor:default;">
+            <div class="event-row-num">${w.num}</div>
+            <div class="event-row-info" style="flex-direction:row;align-items:center;justify-content:flex-start;gap:1rem;">
+              <img src="${window.optimizeCloudinary(w.image, 320)}" alt="${w.title}" class="event-row-thumb" loading="lazy" />
+              <div>
+                <div class="event-row-title">${w.title}</div>
+                <div class="event-row-meta">${w.subtitle} · ${w.year}</div>
+              </div>
+            </div>
+            <div class="event-row-desc">
+              <span>${w.description}</span>
+              <div class="tag-row">
+                ${w.members.map((m) => `<span class="tag">${m}</span>`).join("")}
+              </div>
+            </div>
+            <div class="event-row-arrow" style="min-width:150px;font-size:0.8rem;text-align:center;">
+              ${w.result.toUpperCase()}
+            </div>
+          </div>
+        `).join("");
+      }
+
+      document.querySelectorAll("#win-filters .filter-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#win-filters .filter-chip").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderList(btn.dataset.cat);
+        });
+      });
+
+      renderList("ALL");
+    })();
+  </script>
+</body>
+</html>

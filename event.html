@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Event Dossier · AEGIS Cyber Security Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="site-shell">
+    <div id="site-header"></div>
+
+    <main id="dossier-mount"></main>
+
+    <div id="site-footer"></div>
+  </div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    (function () {
+      const events = window.AEGIS_DATA.events;
+      const params = new URLSearchParams(location.search);
+      const id = params.get("id") || "sandbox-v2";
+      const idx = Math.max(0, events.findIndex((e) => e.id === id));
+      const ev = events[idx];
+      const prev = events[(idx - 1 + events.length) % events.length];
+      const next = events[(idx + 1) % events.length];
+
+      document.title = `${ev.title} · AEGIS Dossier`;
+
+      document.getElementById("dossier-mount").innerHTML = `
+        <section class="page-header">
+          <div class="page-header-main">
+            <a href="events.html" class="kicker" style="margin-bottom:0.75rem;display:inline-flex;">← BACK TO EVENTS</a>
+            <h1 class="display page-title">${ev.title}</h1>
+            <p style="font-size:1.1rem;color:var(--ink-muted);max-width:650px;margin:1rem 0 0;">${ev.tagline}</p>
+          </div>
+          <div class="page-header-side" style="background:var(--accent-2);color:var(--accent-2-ink);">
+            <div>
+              <span class="kicker">MISSION ID</span>
+              <div class="display" style="font-size:2.3rem;margin-top:0.25rem;word-break:break-word;">${ev.code}</div>
+            </div>
+            <div>
+              <span class="tag" style="background:var(--ink);color:var(--bg);border-color:var(--ink);">${ev.format} · ${ev.duration}</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="dossier-grid">
+          <aside class="dossier-rail">
+            <div class="dossier-rail-item">
+              <span class="kicker">TYPE</span>
+              <div class="mono" style="font-weight:700;margin-top:0.35rem;">${ev.typeLabel}</div>
+            </div>
+            <div class="dossier-rail-item">
+              <span class="kicker">DATE &amp; DURATION</span>
+              <div class="mono" style="font-weight:700;margin-top:0.35rem;">${ev.date} · ${ev.duration}</div>
+            </div>
+            <div class="dossier-rail-item">
+              <span class="kicker">LOCATION</span>
+              <div class="mono" style="font-weight:700;margin-top:0.35rem;font-size:0.8rem;">${ev.venue}</div>
+            </div>
+            <div class="dossier-rail-item">
+              <span class="kicker">ELIGIBILITY</span>
+              <div class="mono" style="font-weight:700;margin-top:0.35rem;font-size:0.8rem;">${ev.eligibility}</div>
+            </div>
+            <div class="dossier-rail-item">
+              <span class="kicker">FOCUS AREAS</span>
+              <div class="tag-row">
+                ${ev.tracks.map((t) => `<span class="tag tag-accent">${t}</span>`).join("")}
+              </div>
+            </div>
+            ${ev.externalUrl ? `
+            <div class="dossier-rail-item">
+              <a href="${ev.externalUrl}" target="_blank" rel="noopener" class="btn btn-accent" style="width:100%;">
+                <span>VIEW ON DEVFOLIO</span><span>↗</span>
+              </a>
+            </div>` : ""}
+            ${ev.id.startsWith("sandbox") ? `
+            <div class="dossier-rail-item">
+              <a href="sandbox.html" class="btn btn-yellow" style="width:100%;">
+                <span>PREVIEW PASS BUILDER</span><span>→</span>
+              </a>
+            </div>` : ""}
+          </aside>
+
+          <article class="dossier-main">
+            <img src="${window.optimizeCloudinary(ev.thumbnail, 1200)}" alt="${ev.title}" style="width:100%;max-height:420px;object-fit:cover;border:var(--border);margin-bottom:1.75rem;filter:var(--img-filter);" />
+
+            <span class="kicker"><span class="kicker-dot"></span> BRIEFING</span>
+            <h2 class="display" style="font-size:2.5rem;margin:0.4rem 0 0.85rem;">MISSION OVERVIEW</h2>
+            <p style="font-size:1.05rem;max-width:740px;line-height:1.65;">${ev.description}</p>
+
+            <div style="margin-top:2rem;border:var(--border);background:var(--surface);">
+              <div style="padding:0.9rem 1.25rem;border-bottom:var(--border);background:var(--ink);color:var(--bg);font-family:var(--font-mono);font-size:0.75rem;font-weight:700;">
+                EVENT HIGHLIGHTS
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
+                ${ev.logistics.map((l, i) => `
+                  <div style="padding:1.25rem;border-right:var(--border-thin);border-bottom:var(--border-thin);">
+                    <div class="mono" style="font-size:0.7rem;color:var(--ink-muted);font-weight:700;">0${i + 1}</div>
+                    <div style="font-weight:600;margin-top:0.35rem;">${l}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div style="margin-top:2rem;display:grid;grid-template-columns:1fr 1fr;gap:0;border:var(--border);">
+              <a href="${prev.url}" style="padding:1.35rem;border-right:var(--border);display:flex;flex-direction:column;gap:0.25rem;background:var(--bg);" onmouseover="this.style.background='var(--accent)';this.style.color='var(--accent-ink)';" onmouseout="this.style.background='var(--bg)';this.style.color='inherit';">
+                <span class="mono" style="font-size:0.7rem;font-weight:700;">← PREVIOUS</span>
+                <span class="display" style="font-size:1.55rem;">${prev.title}</span>
+              </a>
+              <a href="${next.url}" style="padding:1.35rem;display:flex;flex-direction:column;align-items:flex-end;gap:0.25rem;background:var(--bg);text-align:right;" onmouseover="this.style.background='var(--accent)';this.style.color='var(--accent-ink)';" onmouseout="this.style.background='var(--bg)';this.style.color='inherit';">
+                <span class="mono" style="font-size:0.7rem;font-weight:700;">NEXT EVENT →</span>
+                <span class="display" style="font-size:1.55rem;">${next.title}</span>
+              </a>
+            </div>
+          </article>
+        </section>
+      `;
+    })();
+  </script>
+</body>
+</html>

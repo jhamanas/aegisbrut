@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>About Us · AEGIS Cyber Security Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="site-shell">
+    <div id="site-header"></div>
+
+    <main>
+      <section class="page-header">
+        <div class="page-header-main">
+          <span class="kicker"><span class="kicker-dot"></span> 01 / BRIEFING</span>
+          <h1 class="display page-title">ABOUT<br>AEGIS.</h1>
+        </div>
+        <div class="page-header-side" style="background:var(--accent-2);color:var(--accent-2-ink);">
+          <span class="kicker">OFFICIAL TAGLINE</span>
+          <div class="display" style="font-size:2.3rem;line-height:0.95;">DECRYPT.<br>DECODE.<br>DECIPHER.</div>
+          <span class="mono" style="font-size:0.72rem;font-weight:700;">DEPT. OF CSE (CYBER SECURITY) · DSCE</span>
+        </div>
+      </section>
+
+      <!-- TWO REAL TERMINAL BRIEFINGS FROM About.tsx -->
+      <section class="split-section">
+        <div class="split-left">
+          <span class="kicker"><span class="kicker-dot"></span> // WHO WE ARE</span>
+          <h2 class="display" style="font-size:2.4rem;">CURIOSITY MEETS ACTION</h2>
+          <div class="terminal-box" style="min-height:220px;">
+            <div class="terminal-head">
+              <span>$ cat about-aegis.txt</span>
+              <span>[VERIFIED]</span>
+            </div>
+            <div class="terminal-output" id="about-who"></div>
+          </div>
+        </div>
+
+        <div class="split-left" style="border-right:none;background:var(--bg);">
+          <span class="kicker"><span class="kicker-dot"></span> // OUR MISSION</span>
+          <h2 class="display" style="font-size:2.4rem;">EXECUTION FIRST</h2>
+          <div class="terminal-box" style="min-height:220px;">
+            <div class="terminal-head">
+              <span>$ read mission.md</span>
+              <span>[LOADED]</span>
+            </div>
+            <div class="terminal-output" id="about-mission"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INSTITUTION CREDENTIALS -->
+      <section class="mission-grid">
+        <article class="mission-card">
+          <span class="kicker">01 / INSTITUTION</span>
+          <h3>DSCE<br>BENGALURU</h3>
+          <p>Dayananda Sagar College of Engineering — Accredited by NAAC with 'A' Grade · Autonomous · VTU Belagavi · ISO 9001-2015 Certified Institution.</p>
+        </article>
+        <article class="mission-card">
+          <span class="kicker">02 / DEPARTMENT</span>
+          <h3>CSE (CYBER<br>SECURITY)</h3>
+          <p>Official student-run club led by faculty convenor Dr. Mohammed Tajuddin, co-convenor Dr. Deepthi V S, and 4 student-run wings.</p>
+        </article>
+        <article class="mission-card">
+          <span class="kicker">03 / TRACK RECORD</span>
+          <h3>84 PROFILES.<br>07 WINS.</h3>
+          <p>From Decipher 2024 and SandBox V1.0–V2.0 to winning Smart India Hackathon 2025, HackSky, Code of Honour 2.0, and IEEE Hyderabad.</p>
+        </article>
+      </section>
+
+      <!-- 4 WINGS OVERVIEW -->
+      <section class="stats-grid" id="about-wings"></section>
+    </main>
+
+    <div id="site-footer"></div>
+  </div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/members-data.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    (function () {
+      const D = window.AEGIS_DATA;
+      const M = window.AEGIS_MEMBERS || [];
+
+      document.getElementById("about-who").innerHTML =
+        D.about.whoWeAre.map((p) => `<div style="margin-bottom:0.85rem;">${p}</div>`).join("") +
+        `<div class="cmd-line">✓ Mission briefing complete</div>`;
+
+      document.getElementById("about-mission").innerHTML =
+        D.about.mission.map((p) => `<div style="margin-bottom:0.85rem;">${p}</div>`).join("") +
+        `<div class="cmd-line">✓ Mission statement loaded</div>`;
+
+      document.getElementById("about-wings").innerHTML = D.wings.map((w) => {
+        const count = M.filter((m) => m.team === w.id).length;
+        return `
+          <a href="members.html?wing=${encodeURIComponent(w.id)}" class="stat-cell" style="display:block;">
+            <div class="stat-label" style="color:inherit;margin-bottom:0.35rem;">${w.name}</div>
+            <div class="stat-num">${String(count).padStart(2, "0")}</div>
+            <div class="stat-note">${w.desc}</div>
+            <div class="mono" style="font-size:0.7rem;font-weight:700;margin-top:0.85rem;text-decoration:underline;">VIEW WING ↗</div>
+          </a>
+        `;
+      }).join("");
+    })();
+  </script>
+</body>
+</html>

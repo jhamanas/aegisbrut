@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Events · AEGIS Cyber Security Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="site-shell">
+    <div id="site-header"></div>
+
+    <main>
+      <section class="page-header">
+        <div class="page-header-main">
+          <span class="kicker"><span class="kicker-dot"></span> 02 / MISSIONS</span>
+          <h1 class="display page-title">EVENTS.</h1>
+        </div>
+        <div class="page-header-side">
+          <p style="margin:0;font-size:0.95rem;color:var(--ink-muted);">
+            All 6 flagship events from AEGIS — Glitchcraft 2.0 &amp; 1.0, SandBox V2.0 &amp; V1.0, AEGIS Internal CTF, and Decipher.
+          </p>
+          <div class="mono" style="font-size:0.78rem;font-weight:700;" id="event-count">SHOWING 06 / 06 EVENTS</div>
+        </div>
+      </section>
+
+      <!-- GLITCHCRAFT 2.0 SPOTLIGHT BAR -->
+      <a href="glitchcraft.html" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1.1rem 1.5rem;border-bottom:var(--border);background:var(--accent-2);color:var(--accent-2-ink);">
+        <span class="mono" style="font-size:0.78rem;font-weight:700;">✦ FEATURED FEST: GLITCHCRAFT 2.0 — 07 SUB-EVENTS · ₹10,000+ PRIZE POOL · 5TH &amp; 6TH MARCH 2026</span>
+        <span class="mono" style="font-size:0.78rem;font-weight:700;text-decoration:underline;">OPEN FEST PAGE ↗</span>
+      </a>
+
+      <section class="filter-bar" aria-label="Filter events">
+        <div class="chip-group" id="cat-filters">
+          <button type="button" class="filter-chip active" data-cat="ALL">ALL</button>
+          <button type="button" class="filter-chip" data-cat="HACKATHON">HACKATHON</button>
+          <button type="button" class="filter-chip" data-cat="CTF">CTF</button>
+          <button type="button" class="filter-chip" data-cat="TECH FEST">TECH FEST</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+          <input type="search" id="event-search" class="search-input" placeholder="SEARCH TITLE OR TRACK..." aria-label="Search events" />
+          <div class="chip-group">
+            <button type="button" class="filter-chip active" id="view-table" data-view="table">TABLE</button>
+            <button type="button" class="filter-chip" id="view-grid" data-view="grid">GRID</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="events-list" class="featured-rows" style="border-bottom:var(--border);"></section>
+      <section id="events-grid" class="poster-grid hidden"></section>
+    </main>
+
+    <div id="site-footer"></div>
+  </div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    (function () {
+      const events = window.AEGIS_DATA.events;
+      let activeCat = "ALL";
+      let activeView = "table";
+      let query = "";
+
+      const listEl = document.getElementById("events-list");
+      const gridEl = document.getElementById("events-grid");
+      const countEl = document.getElementById("event-count");
+
+      function render() {
+        const filtered = events.filter((ev) => {
+          const matchCat = activeCat === "ALL" || ev.category === activeCat;
+          const hay = `${ev.title} ${ev.category} ${ev.tagline} ${ev.tracks.join(" ")} ${ev.date} ${ev.code}`.toLowerCase();
+          return matchCat && (!query || hay.includes(query));
+        });
+
+        countEl.textContent = `SHOWING ${String(filtered.length).padStart(2, "0")} / ${String(events.length).padStart(2, "0")} EVENTS`;
+
+        if (!filtered.length) {
+          const empty = `<div class="pad-lg mono">NO MATCHING EVENTS FOUND.</div>`;
+          listEl.innerHTML = empty;
+          gridEl.innerHTML = empty;
+        } else {
+          listEl.innerHTML = filtered.map((ev) => `
+            <a href="${ev.url}" class="event-row">
+              <div class="event-row-num">${ev.num}</div>
+              <div class="event-row-info" style="flex-direction:row;align-items:center;justify-content:flex-start;gap:1rem;">
+                <img src="${window.optimizeCloudinary(ev.thumbnail, 320)}" alt="${ev.title}" class="event-row-thumb" loading="lazy" />
+                <div>
+                  <div class="event-row-title">${ev.title}</div>
+                  <div class="event-row-meta">${ev.typeLabel} · ${ev.date} · ${ev.duration}</div>
+                </div>
+              </div>
+              <div class="event-row-desc">
+                <span>${ev.tagline}</span>
+                <div class="tag-row">
+                  ${ev.tracks.slice(0, 3).map((t) => `<span class="tag">${t}</span>`).join("")}
+                </div>
+              </div>
+              <div class="event-row-arrow">↗</div>
+            </a>
+          `).join("");
+
+          gridEl.innerHTML = filtered.map((ev) => `
+            <a href="${ev.url}" class="poster-card">
+              <div>
+                <img src="${window.optimizeCloudinary(ev.thumbnail, 640)}" alt="${ev.title}" class="event-thumb" loading="lazy" />
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+                  <span class="mono" style="font-size:0.72rem;font-weight:700;">${ev.code}</span>
+                  <span class="tag">${ev.duration}</span>
+                </div>
+                <h2 class="display" style="font-size:2.1rem;line-height:0.95;">${ev.title}</h2>
+                <div class="mono" style="font-size:0.72rem;font-weight:700;margin-top:0.4rem;">${ev.date}</div>
+                <p style="font-size:0.88rem;margin:0.7rem 0 0;">${ev.tagline}</p>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid currentColor;padding-top:0.7rem;font-family:var(--font-mono);font-size:0.74rem;font-weight:700;">
+                <span>OPEN DOSSIER</span><span>↗</span>
+              </div>
+            </a>
+          `).join("");
+        }
+
+        listEl.classList.toggle("hidden", activeView !== "table");
+        gridEl.classList.toggle("hidden", activeView !== "grid");
+      }
+
+      document.querySelectorAll("#cat-filters .filter-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#cat-filters .filter-chip").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeCat = btn.dataset.cat;
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-view]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-view]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeView = btn.dataset.view;
+          render();
+        });
+      });
+
+      document.getElementById("event-search").addEventListener("input", (e) => {
+        query = e.target.value.trim().toLowerCase();
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

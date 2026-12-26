@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AEGIS · Official Cyber Security Club — DSCE Bengaluru</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="site-shell landing-shell">
+    <div id="site-header"></div>
+
+    <main class="landing-main">
+      <section class="hero-grid landing-hero">
+        <div class="hero-left">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+            <span class="kicker"><span class="kicker-dot"></span> OFFICIAL CYBER SECURITY CLUB · DSCE</span>
+            <span class="mono" style="font-size:0.72rem;font-weight:700;">EST. 2024 // CSCY</span>
+          </div>
+
+          <div>
+            <h1 class="display hero-title cipher-stack" id="cipher-hero" title="Hover a word or click to re-decrypt">
+              <span class="cipher-line" data-text="DECRYPT.">DECRYPT.</span>
+              <span class="cipher-line acid-word" data-text="DECODE.">DECODE.</span>
+              <span class="cipher-line" data-text="DECIPHER.">DECIPHER.</span>
+            </h1>
+            <div class="cipher-meta-status" id="cipher-status" aria-live="polite">
+              <span class="status-led" aria-hidden="true"></span>
+              <span id="cipher-status-text">CIPHER: READY // HOVER OR CLICK TO DECRYPT</span>
+            </div>
+          </div>
+
+          <p class="hero-sub">
+            <strong>AEGIS</strong> is where curiosity meets action — the official cybersecurity club of the
+            Department of Cyber Security, Dayananda Sagar College of Engineering, Bengaluru.
+          </p>
+
+          <div class="hero-actions">
+            <a href="about.html" class="btn btn-accent"><span>ABOUT AEGIS</span><span>↗</span></a>
+            <a href="events.html" class="btn"><span>EXPLORE EVENTS</span><span>→</span></a>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <div class="hero-right-top">
+            <div class="hero-brief">
+              <span>BUILD. BREAK. DEFEND. REPEAT.</span>
+              <span style="color:var(--ink-muted);">CLICK THE FRAME BELOW TO LAUNCH THE AEGIS SHELL.</span>
+            </div>
+            <div class="hero-globe-box" id="hero-globe"></div>
+          </div>
+
+          <div class="hero-visual is-shell-trigger" id="hero-visual" role="button" tabindex="0" aria-label="Open AEGIS interactive terminal">
+            <img src="assets/hero-arch.jpg" alt="Brutalist concrete architecture representing AEGIS" />
+            <span class="hero-visual-id">DSCE // BENGALURU</span>
+            <span class="hero-visual-badge">UNDER THE AEGIS</span>
+            <button type="button" class="shell-open-pill" id="shell-open-btn" aria-expanded="false" aria-controls="hero-shell">
+              <span>&gt;_ OPEN SHELL</span>
+              <span class="cursor-block" aria-hidden="true"></span>
+            </button>
+
+            <div class="shell-scan-bar" aria-hidden="true"></div>
+
+            <!-- Interactive Terminal Drawer (unfolds on click) -->
+            <div class="hero-shell-overlay" id="hero-shell" role="region" aria-label="AEGIS interactive terminal" aria-hidden="true">
+              <div class="hero-shell-head">
+                <span>AEGIS SHELL v3.0 // GUEST@DSCE</span>
+                <button type="button" class="hero-shell-close" id="shell-close-btn" aria-label="Close terminal">[×] CLOSE</button>
+              </div>
+              <div class="hero-shell-output" id="hero-shell-out"></div>
+              <div class="hero-shell-chips">
+                <button type="button" class="term-chip" data-cmd="help">help</button>
+                <button type="button" class="term-chip" data-cmd="whoami">whoami</button>
+                <button type="button" class="term-chip" data-cmd="ls">ls</button>
+                <button type="button" class="term-chip" data-cmd="events">events</button>
+                <button type="button" class="term-chip" data-cmd="wins">wins</button>
+                <button type="button" class="term-chip" data-cmd="cat flag.txt">flag</button>
+                <button type="button" class="term-chip" data-cmd="theme">theme</button>
+                <button type="button" class="term-chip" data-cmd="exit">exit</button>
+              </div>
+              <form class="hero-shell-input-row" id="hero-shell-form">
+                <span class="prompt">aegis@dsce:~$</span>
+                <input type="text" id="hero-shell-input" autocomplete="off" spellcheck="false" placeholder="type 'help' or 'cd events'..." aria-label="Terminal command input" />
+              </form>
+            </div>
+          </div>
+
+          <div class="hero-right-foot">
+            <span>NAAC 'A' GRADE · AUTONOMOUS · VTU</span>
+            <span style="font-weight:700;">EST. 2024</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-bottom landing-footer">
+      <span>© 2026 AEGIS CYBER SECURITY CLUB · DSCE</span>
+      <span><a href="mailto:aegis-cscyber@dayanandsagar.edu" style="text-decoration:underline;">aegis-cscyber@dayanandsagar.edu</a></span>
+      <span>TIP: PRESS <kbd style="border:1px solid var(--line);padding:1px 4px">T</kbd> TO FLIP THEME</span>
+    </footer>
+  </div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    /* 1. Wireframe Globe + Cipher Decrypt Headline */
+    (function () {
+      document.getElementById("hero-globe").innerHTML = window.AEGIS_ICONS.globe;
+
+      const GLYPHS = "ABCDEFGHJKLNPRSTUVXYZ023456789#$*=/";
+      const NARROW_GLYPHS = "1I!|:;/.";
+      const stack = document.getElementById("cipher-hero");
+      const lines = Array.from(stack.querySelectorAll(".cipher-line"));
+      const statusBox = document.getElementById("cipher-status");
+      const statusText = document.getElementById("cipher-status-text");
+      const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const timers = new WeakMap();
+      const activeLines = new Set();
+
+      function prepareLine(line) {
+        const text = line.dataset.text;
+        line.innerHTML = "";
+        const spans = [];
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const sp = document.createElement("span");
+          sp.className = "glyph" + (ch === "." ? " glyph-dot" : "");
+          sp.textContent = ch;
+          sp.dataset.final = ch;
+          line.appendChild(sp);
+          spans.push(sp);
+        }
+        return spans;
+      }
+
+      const lineSpans = lines.map(prepareLine);
+
+      function lockWidths() {
+        lineSpans.forEach((spans) => {
+          spans.forEach((sp) => {
+            const cur = sp.textContent;
+            sp.style.width = "";
+            sp.textContent = sp.dataset.final;
+            const w = sp.getBoundingClientRect().width;
+            if (w > 0) sp.style.width = `${Math.ceil(w)}px`;
+            sp.textContent = cur;
+          });
+        });
+      }
+
+      function triggerGlitch(line, ms = 180) {
+        line.classList.add("glitching");
+        setTimeout(() => line.classList.remove("glitching"), ms);
+      }
+
+      function scrambleLine(lineIdx, opts = {}) {
+        const line = lines[lineIdx];
+        const spans = lineSpans[lineIdx];
+        const stepMs = opts.stepMs || 38;
+        const speed = opts.speed || 0.34;
+        const delay = opts.delay || 0;
+
+        if (reduceMotion) {
+          spans.forEach((sp) => {
+            sp.textContent = sp.dataset.final;
+            sp.classList.remove("scrambling");
+          });
+          return;
+        }
+
+        const prev = timers.get(line);
+        if (prev && prev.interval) clearInterval(prev.interval);
+        if (prev && prev.timeout) clearTimeout(prev.timeout);
+
+        activeLines.add(lineIdx);
+        statusBox.classList.add("cracking");
+        statusText.textContent = `DECRYPTING: ${line.dataset.text} // BRUTE-FORCING`;
+
+        const timeout = setTimeout(() => {
+          let resolved = 0;
+          triggerGlitch(line, 180);
+
+          const interval = setInterval(() => {
+            let done = true;
+            for (let i = 0; i < spans.length; i++) {
+              const sp = spans[i];
+              if (i < Math.floor(resolved)) {
+                sp.textContent = sp.dataset.final;
+                sp.classList.remove("scrambling");
+                if (sp.dataset.final === ".") sp.classList.add("pulse");
+              } else {
+                done = false;
+                sp.classList.remove("pulse");
+                sp.classList.add("scrambling");
+                const pool = (sp.dataset.final === "I" || sp.dataset.final === ".") ? NARROW_GLYPHS : GLYPHS;
+                sp.textContent = pool[Math.floor(Math.random() * pool.length)];
+              }
+            }
+            resolved += speed;
+            if (done) {
+              clearInterval(interval);
+              activeLines.delete(lineIdx);
+              triggerGlitch(line, 120);
+              if (activeLines.size === 0) {
+                statusBox.classList.remove("cracking");
+                statusText.textContent = "PLAINTEXT UNLOCKED // HOVER OR CLICK TO REPLAY";
+              }
+            }
+          }, stepMs);
+
+          timers.set(line, { interval, timeout: null });
+        }, delay);
+
+        timers.set(line, { interval: null, timeout });
+      }
+
+      function playCascade() {
+        lines.forEach((_, i) => scrambleLine(i, { delay: i * 190, stepMs: 36, speed: 0.36 }));
+      }
+
+      lines.forEach((line, i) => {
+        line.addEventListener("mouseenter", () => scrambleLine(i, { delay: 0, stepMs: 32, speed: 0.42 }));
+      });
+      stack.addEventListener("click", playCascade);
+
+      let lastFontSize = "";
+      function syncWidths() {
+        const fs = getComputedStyle(stack).fontSize;
+        if (fs !== lastFontSize) {
+          lastFontSize = fs;
+          lockWidths();
+        }
+      }
+
+      const init = () => {
+        lastFontSize = getComputedStyle(stack).fontSize;
+        lockWidths();
+        playCascade();
+      };
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(init);
+      } else {
+        window.addEventListener("load", init);
+      }
+
+      if (window.ResizeObserver) {
+        new ResizeObserver(syncWidths).observe(stack);
+      } else {
+        window.addEventListener("resize", syncWidths);
+      }
+
+      let cycleIdx = 0;
+      if (!reduceMotion) {
+        setInterval(() => {
+          if (document.hidden || activeLines.size > 0) return;
+          scrambleLine(cycleIdx % lines.length, { delay: 0, stepMs: 34, speed: 0.48 });
+          cycleIdx++;
+        }, 5500);
+      }
+    })();
+
+    /* 2. Click-to-Open Brutalist Shutter Terminal */
+    (function () {
+      const D = window.AEGIS_DATA;
+      const visual = document.getElementById("hero-visual");
+      const openBtn = document.getElementById("shell-open-btn");
+      const closeBtn = document.getElementById("shell-close-btn");
+      const shell = document.getElementById("hero-shell");
+      const out = document.getElementById("hero-shell-out");
+      const form = document.getElementById("hero-shell-form");
+      const input = document.getElementById("hero-shell-input");
+
+      let isOpen = false;
+      let booted = false;
+
+      function print(text, cls = "") {
+        const div = document.createElement("div");
+        if (cls) div.className = cls;
+        div.textContent = text;
+        out.appendChild(div);
+        out.scrollTop = out.scrollHeight;
+      }
+
+      function triggerScan() {
+        visual.classList.remove("scanning");
+        void visual.offsetWidth; // restart keyframe
+        visual.classList.add("scanning");
+      }
+
+      function runBootSequence() {
+        if (booted) return;
+        booted = true;
+        const lines = [
+          { t: "[OK] initializing aegis shell v3.0...", c: "cmd-muted" },
+          { t: "[OK] loading dsce_cscy dossier (84 profiles, 06 events)", c: "cmd-muted" },
+          { t: "[OK] DECRYPT . DECODE . DECIPHER", c: "cmd-line" },
+          { t: "Type 'help', 'cd events', or click a quick chip below.", c: "cmd-muted" }
+        ];
+        lines.forEach((item, idx) => {
+          setTimeout(() => print(item.t, item.c), idx * 95);
+        });
+      }
+
+      function openShell() {
+        if (isOpen) return;
+        isOpen = true;
+        triggerScan();
+        shell.classList.add("open");
+        shell.setAttribute("aria-hidden", "false");
+        openBtn.setAttribute("aria-expanded", "true");
+        visual.classList.remove("is-shell-trigger");
+        visual.removeAttribute("tabindex");
+        runBootSequence();
+        setTimeout(() => input.focus(), 320);
+      }
+
+      function closeShell() {
+        if (!isOpen) return;
+        isOpen = false;
+        triggerScan();
+        shell.classList.remove("open");
+        shell.setAttribute("aria-hidden", "true");
+        openBtn.setAttribute("aria-expanded", "false");
+        visual.classList.add("is-shell-trigger");
+        visual.setAttribute("tabindex", "0");
+        input.blur();
+      }
+
+      const routes = {
+        about: "about.html",
+        events: "events.html",
+        members: "members.html",
+        team: "members.html",
+        wins: "achievements.html",
+        achievements: "achievements.html",
+        gallery: "gallery.html",
+        glitchcraft: "glitchcraft.html",
+        sandbox: "sandbox.html",
+        contact: "contact.html"
+      };
+
+      const commands = {
+        help: () => `Commands:\n  whoami          → club identity\n  mission         → read mission.md\n  ls              → list all pages\n  cd <page>       → navigate (e.g. cd events)\n  events          → 06 flagship events\n  wins            → hall of fame podiums\n  contact         → email, phone & address\n  cat flag.txt    → capture the sample flag\n  theme           → flip BRUT. / ACID mode\n  clear / exit    → clear or close shell`,
+        whoami: () => `${D.about.whoWeAre.join("\n")}\nDSCE Bengaluru · est. 2024`,
+        mission: () => D.about.mission.join("\n\n"),
+        ls: () => `about/        events/       members/\nwins/         gallery/      glitchcraft/\nsandbox/      contact/`,
+        events: () => D.events.map((e) => `${e.num}  ${e.title}  [${e.date}]`).join("\n"),
+        wins: () => D.achievements.slice(0, 5).map((w) => `${w.num}  ${w.title} — ${w.result}`).join("\n"),
+        contact: () => `Email: ${D.club.email}\nPhone: ${D.club.phonePrimary}\nCampus: ${D.club.address}`,
+        "cat flag.txt": () => `AEGIS{decrypt_decode_decipher_dsce}\nFlag captured. Check 'cd events' for real CTFs.`,
+        theme: () => {
+          window.toggleAegisTheme();
+          return "Toggled BRUT. Light / ACID Dark theme.";
+        }
+      };
+
+      function execCmd(raw) {
+        const clean = raw.trim();
+        const cmd = clean.toLowerCase();
+        if (!cmd) return;
+        print(`aegis@dsce:~$ ${clean}`, "cmd-line");
+
+        if (cmd === "clear") {
+          out.innerHTML = "";
+          print("Cleared. Type 'help' for commands.", "cmd-muted");
+          return;
+        }
+        if (cmd === "exit" || cmd === "close" || cmd === "quit") {
+          closeShell();
+          return;
+        }
+        if (cmd.startsWith("cd ")) {
+          const target = cmd.slice(3).replace(/\/$/, "").trim();
+          if (routes[target]) {
+            print(`navigating → ${routes[target]} ...`, "cmd-muted");
+            setTimeout(() => { location.href = routes[target]; }, 380);
+          } else {
+            print(`no such directory: ${target}. Try 'ls'.`, "cmd-alert");
+          }
+          return;
+        }
+        if (commands[cmd]) {
+          print(commands[cmd]());
+        } else {
+          print(`command not found: ${cmd}. Try 'help'.`, "cmd-alert");
+        }
+      }
+
+      // Open when clicking image frame or pill button (ignore clicks inside open shell)
+      visual.addEventListener("click", (e) => {
+        if (!isOpen) openShell();
+      });
+      visual.addEventListener("keydown", (e) => {
+        if (!isOpen && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          openShell();
+        }
+      });
+
+      shell.addEventListener("click", (e) => e.stopPropagation());
+      closeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeShell();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (isOpen && e.key === "Escape") closeShell();
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        execCmd(input.value);
+        input.value = "";
+      });
+
+      shell.querySelectorAll(".term-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          execCmd(chip.dataset.cmd);
+          if (isOpen) input.focus();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Members · AEGIS Cyber Security Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="site-shell">
+    <div id="site-header"></div>
+
+    <main>
+      <section class="page-header">
+        <div class="page-header-main">
+          <span class="kicker"><span class="kicker-dot"></span> 03 / PERSONNEL</span>
+          <h1 class="display page-title">MEMBERS &amp;<br>WINGS.</h1>
+        </div>
+        <div class="page-header-side">
+          <p style="margin:0;font-size:0.95rem;color:var(--ink-muted);">
+            All <strong>84 real profiles</strong> from AEGIS — Faculty mentors, Founder Leads (2024–25), Tech, Operations, Media, Cultural wings, and Alumni. <strong>Click any card to flip.</strong>
+          </p>
+          <div class="mono" style="font-size:0.78rem;font-weight:700;" id="member-count">SHOWING 84 PROFILES</div>
+        </div>
+      </section>
+
+      <!-- WING SUMMARY STRIP -->
+      <section class="stats-grid" id="wing-cards"></section>
+
+      <!-- FILTER BAR -->
+      <section class="filter-bar">
+        <div class="chip-group" id="group-tabs">
+          <button type="button" class="filter-chip active" data-group="ALL">ALL (84)</button>
+          <button type="button" class="filter-chip" data-group="Tech">TECH (17)</button>
+          <button type="button" class="filter-chip" data-group="Operations">OPS (19)</button>
+          <button type="button" class="filter-chip" data-group="Media">MEDIA (14)</button>
+          <button type="button" class="filter-chip" data-group="Cultural">CULTURAL (17)</button>
+          <button type="button" class="filter-chip" data-group="Founder Leads">FOUNDERS (10)</button>
+          <button type="button" class="filter-chip" data-group="Faculty">FACULTY (07)</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+          <div class="chip-group" id="year-tabs">
+            <button type="button" class="filter-chip active" data-year="ALL">ALL YRS</button>
+            <button type="button" class="filter-chip" data-year="3rd">3RD</button>
+            <button type="button" class="filter-chip" data-year="4th">4TH</button>
+            <button type="button" class="filter-chip" data-year="Alumni">ALUMNI</button>
+          </div>
+          <input type="search" id="member-search" class="search-input" placeholder="SEARCH NAME OR BIO..." aria-label="Search members" />
+        </div>
+      </section>
+
+      <!-- FLIPPABLE ID CARDS -->
+      <section class="team-grid" id="team-grid"></section>
+    </main>
+
+    <div id="site-footer"></div>
+  </div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/members-data.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    (function () {
+      const D = window.AEGIS_DATA;
+      const members = window.AEGIS_MEMBERS || [];
+
+      const params = new URLSearchParams(location.search);
+      let activeGroup = params.get("wing") || "ALL";
+      let activeYear = "ALL";
+      let query = "";
+
+      // Wing summary strip
+      document.getElementById("wing-cards").innerHTML = D.wings.map((w) => {
+        const list = members.filter((m) => m.team === w.id);
+        const y3 = list.filter((m) => m.year === "3rd").length;
+        const y4 = list.filter((m) => m.year === "4th").length;
+        const al = list.filter((m) => m.year === "Alumni").length;
+        return `
+          <div class="stat-cell" style="cursor:pointer;" data-wing-jump="${w.id}">
+            <div class="stat-label" style="color:inherit;margin-bottom:0.25rem;">${w.name}</div>
+            <div class="stat-num">${String(list.length).padStart(2, "0")}</div>
+            <div class="mono" style="font-size:0.68rem;font-weight:700;">
+              ${String(y4).padStart(2,"0")} 4TH · ${String(y3).padStart(2,"0")} 3RD · ${String(al).padStart(2,"0")} ALUMNI
+            </div>
+            <div class="stat-note">${w.desc}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-wing-jump]").forEach((el) => {
+        el.addEventListener("click", () => {
+          activeGroup = el.dataset.wingJump;
+          syncTabs();
+          renderRoster();
+          document.getElementById("group-tabs").scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
+
+      const gridEl = document.getElementById("team-grid");
+      const countEl = document.getElementById("member-count");
+
+      function initials(name) {
+        return name.replace(/[^a-zA-Z0-9\s]/g, "").trim().split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase() || "AE";
+      }
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function syncTabs() {
+        document.querySelectorAll("#group-tabs .filter-chip").forEach((b) => {
+          b.classList.toggle("active", b.dataset.group === activeGroup);
+        });
+        document.querySelectorAll("#year-tabs .filter-chip").forEach((b) => {
+          b.classList.toggle("active", b.dataset.year === activeYear);
+        });
+      }
+
+      function renderRoster() {
+        const list = members.filter((m) => {
+          let mg = true;
+          if (activeGroup === "Faculty") mg = m.role === "Faculty";
+          else if (activeGroup === "Founder Leads") mg = m.role === "Founder Leads";
+          else if (activeGroup !== "ALL") mg = m.team === activeGroup;
+
+          const my = activeYear === "ALL" || m.year === activeYear;
+          const hay = `${m.name} ${m.position} ${m.team} ${m.role} ${m.bio} ${m.year}`.toLowerCase();
+          const mq = !query || hay.includes(query);
+          return mg && my && mq;
+        });
+
+        countEl.textContent = `SHOWING ${String(list.length).padStart(2, "0")} / ${String(members.length).padStart(2, "0")} PROFILES`;
+
+        if (!list.length) {
+          gridEl.innerHTML = `<div class="pad-lg mono" style="grid-column:1/-1;">NO MATCHING PROFILES. TRY CLEARING YEAR OR SEARCH FILTERS.</div>`;
+          return;
+        }
+
+        gridEl.innerHTML = list.map((m) => {
+          const badge = m.role === "Faculty" ? "FACULTY" : (m.role === "Founder Leads" ? "FOUNDER" : (m.team || m.role).toUpperCase());
+          const handle = m.name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 18) || "member";
+          const imgSrc = m.imageUrl ? window.optimizeCloudinary(m.imageUrl, 360) : "";
+          const sl = m.socialLinks || {};
+          const linksHtml = [
+            sl.linkedin ? `<a href="${esc(sl.linkedin)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">LI</a>` : "",
+            sl.github ? `<a href="${esc(sl.github)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">GH</a>` : "",
+            sl.instagram ? `<a href="${esc(sl.instagram)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">IG</a>` : "",
+            sl.email ? `<a href="mailto:${esc(sl.email)}" onclick="event.stopPropagation()">MAIL</a>` : ""
+          ].filter(Boolean).join("");
+
+          return `
+            <div class="flip-card" role="button" tabindex="0" aria-label="Flip ${esc(m.name)} card">
+              <div class="flip-inner">
+                <div class="flip-front">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;" class="mono">
+                    <span style="font-size:0.66rem;font-weight:700;opacity:0.7;">${m.year ? esc(m.year.toUpperCase()) : "DEPT"}</span>
+                    <span class="tag">${esc(badge)}</span>
+                  </div>
+                  <div class="avatar-photo-wrap">
+                    ${imgSrc
+                      ? `<img src="${esc(imgSrc)}" alt="${esc(m.name)}" loading="lazy" style="object-position:${esc(m.imagePosition)};" onerror="this.remove();this.parentNode.textContent='${initials(m.name)}';" />`
+                      : `<span>${initials(m.name)}</span>`}
+                  </div>
+                  <div>
+                    <div class="display" style="font-size:1.55rem;line-height:1.02;">${esc(m.name)}</div>
+                    <div class="mono" style="font-size:0.68rem;font-weight:700;color:var(--ink-muted);margin-top:0.25rem;line-height:1.3;">${esc(m.position || "Member")}</div>
+                    <div class="mono" style="font-size:0.66rem;margin-top:0.7rem;border-top:1px solid var(--line-soft);padding-top:0.5rem;display:flex;justify-content:space-between;">
+                      <span>cat about.txt</span><span>↻</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flip-back">
+                  <div>
+                    <div style="color:var(--term-ink);font-weight:700;border-bottom:1px solid rgba(236,234,227,0.25);padding-bottom:0.45rem;font-size:0.72rem;word-break:break-all;">
+                      ~/${esc(handle)} $ cat about.txt
+                    </div>
+                    <p style="line-height:1.55;margin:0.85rem 0 0;color:#eceae3;font-size:0.76rem;max-height:155px;overflow-y:auto;">
+                      ${m.bio ? esc(m.bio) : `${esc(m.position || "Member")} · AEGIS Cyber Security Club, DSCE Bengaluru.`}
+                    </p>
+                    ${linksHtml ? `<div class="member-socials">${linksHtml}</div>` : ""}
+                  </div>
+                  <div style="display:flex;justify-content:space-between;opacity:0.8;border-top:1px dashed rgba(236,234,227,0.25);padding-top:0.5rem;font-size:0.68rem;">
+                    <span>${esc(badge)}</span><span>↺ FLIP</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        gridEl.querySelectorAll(".flip-card").forEach((card) => {
+          card.addEventListener("click", () => card.classList.toggle("flipped"));
+          card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              card.classList.toggle("flipped");
+            }
+          });
+        });
+      }
+
+      document.querySelectorAll("#group-tabs .filter-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeGroup = btn.dataset.group;
+          syncTabs();
+          renderRoster();
+        });
+      });
+
+      document.querySelectorAll("#year-tabs .filter-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeYear = btn.dataset.year;
+          syncTabs();
+          renderRoster();
+        });
+      });
+
+      document.getElementById("member-search").addEventListener("input", (e) => {
+        query = e.target.value.trim().toLowerCase();
+        renderRoster();
+      });
+
+      syncTabs();
+      renderRoster();
+    })();
+  </script>
+</body>
+</html>

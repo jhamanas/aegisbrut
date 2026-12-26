@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gallery · AEGIS Cyber Security Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="site-shell">
+    <div id="site-header"></div>
+
+    <main>
+      <section class="page-header">
+        <div class="page-header-main">
+          <span class="kicker"><span class="kicker-dot"></span> 05 / ARCHIVE ROLL</span>
+          <h1 class="display page-title">EVENT<br>GALLERY.</h1>
+        </div>
+        <div class="page-header-side">
+          <p style="margin:0;font-size:0.95rem;color:var(--ink-muted);">
+            <strong>40 moments</strong> captured from Sandbox 2025, Glitchcraft 2025, Internal CTF 2025, and Decipher 2024. Hover for color, click to expand.
+          </p>
+          <div class="mono" style="font-size:0.78rem;font-weight:700;" id="gallery-count">SHOWING 40 PHOTOS</div>
+        </div>
+      </section>
+
+      <section class="filter-bar">
+        <div class="chip-group" id="gallery-filters"></div>
+        <span class="mono" style="font-size:0.7rem;color:var(--ink-muted);">LIGHTBOX: USE ← / → / ESC</span>
+      </section>
+
+      <section class="gallery-grid" id="gallery-grid"></section>
+    </main>
+
+    <!-- LIGHTBOX MODAL -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+      <div class="lightbox-inner">
+        <div class="lightbox-bar">
+          <span id="lb-caption">EVENT</span>
+          <span id="lb-counter">1 / 40</span>
+        </div>
+        <div class="lightbox-img-wrap">
+          <img id="lb-img" src="" alt="" />
+        </div>
+        <div class="lightbox-controls">
+          <button type="button" class="lightbox-btn" id="lb-prev">← PREV</button>
+          <button type="button" class="lightbox-btn" id="lb-close">CLOSE [ESC]</button>
+          <button type="button" class="lightbox-btn" id="lb-next">NEXT →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="site-footer"></div>
+  </div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    (function () {
+      const albums = window.AEGIS_DATA.gallery;
+      let activeAlbum = "all";
+      let currentPhotos = [];
+      let lbIdx = 0;
+
+      const filtersEl = document.getElementById("gallery-filters");
+      const gridEl = document.getElementById("gallery-grid");
+      const countEl = document.getElementById("gallery-count");
+
+      const totalCount = albums.reduce((sum, a) => sum + a.photos.length, 0);
+      filtersEl.innerHTML =
+        `<button type="button" class="filter-chip active" data-album="all">ALL EVENTS (${totalCount})</button>` +
+        albums.map((a) => `<button type="button" class="filter-chip" data-album="${a.id}">${a.name.toUpperCase()} (${a.photos.length})</button>`).join("");
+
+      function render() {
+        currentPhotos = activeAlbum === "all"
+          ? albums.flatMap((a) => a.photos.map((src) => ({ event: a.name, src })))
+          : (albums.find((a) => a.id === activeAlbum)?.photos || []).map((src) => ({
+              event: albums.find((a) => a.id === activeAlbum).name,
+              src
+            }));
+
+        countEl.textContent = `SHOWING ${currentPhotos.length} PHOTOS`;
+        gridEl.innerHTML = currentPhotos.map((p, i) => `
+          <button type="button" class="gallery-item" data-idx="${i}" aria-label="View ${p.event} photo ${i + 1}">
+            <img src="${window.optimizeCloudinary(p.src, 560)}" alt="${p.event} photo ${i + 1}" loading="lazy" />
+            <span class="gallery-cap">${p.event} // #${String(i + 1).padStart(2, "0")}</span>
+          </button>
+        `).join("");
+
+        gridEl.querySelectorAll(".gallery-item").forEach((btn) => {
+          btn.addEventListener("click", () => openLightbox(Number(btn.dataset.idx)));
+        });
+      }
+
+      const lb = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lb-img");
+      const lbCap = document.getElementById("lb-caption");
+      const lbCount = document.getElementById("lb-counter");
+
+      function showSlide(i) {
+        if (!currentPhotos.length) return;
+        lbIdx = (i + currentPhotos.length) % currentPhotos.length;
+        const p = currentPhotos[lbIdx];
+        lbImg.src = window.optimizeCloudinary(p.src, 1400);
+        lbImg.alt = p.event;
+        lbCap.textContent = p.event.toUpperCase();
+        lbCount.textContent = `${lbIdx + 1} / ${currentPhotos.length}`;
+      }
+
+      function openLightbox(i) {
+        showSlide(i);
+        lb.classList.add("open");
+      }
+
+      function closeLightbox() {
+        lb.classList.remove("open");
+      }
+
+      document.getElementById("lb-prev").addEventListener("click", () => showSlide(lbIdx - 1));
+      document.getElementById("lb-next").addEventListener("click", () => showSlide(lbIdx + 1));
+      document.getElementById("lb-close").addEventListener("click", closeLightbox);
+      lb.addEventListener("click", (e) => {
+        if (e.target === lb) closeLightbox();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (!lb.classList.contains("open")) return;
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowLeft") showSlide(lbIdx - 1);
+        if (e.key === "ArrowRight") showSlide(lbIdx + 1);
+      });
+
+      filtersEl.querySelectorAll(".filter-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filtersEl.querySelectorAll(".filter-chip").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeAlbum = btn.dataset.album;
+          render();
+        });
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

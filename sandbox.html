@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SANDBOX V3.0 · AEGIS Flagship Hackathon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="site-shell">
+    <div id="site-header"></div>
+
+    <main>
+      <!-- FLAGSHIP HERO -->
+      <section class="hero-grid">
+        <div class="hero-left" style="background:var(--term-bg);color:#eceae3;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+            <span class="tag" style="background:#93ea1e;color:#0b0c0a;border-color:#93ea1e;">UPCOMING FLAGSHIP</span>
+            <span class="mono" style="font-size:0.72rem;color:#93ea1e;font-weight:700;">MARCH 2027 · 24H</span>
+          </div>
+          <h1 class="display hero-title" style="color:#eceae3;">
+            SANDBOX<br>
+            <span style="color:#93ea1e;">V3.0</span>
+          </h1>
+          <p style="max-width:540px;color:#b8b8ae;font-size:1.05rem;margin:0;">
+            24-hour on-campus cyber security hackathon at DSCE Bengaluru. Day 1 noon to Day 2 noon — meal pass included, live mentoring, break and harden real architectures.
+          </p>
+          <div class="hero-actions">
+            <a href="#pass-builder" class="btn" style="background:#93ea1e;color:#0b0c0a;border-color:#eceae3;"><span>// PRINT YOUR PASS</span><span>↓</span></a>
+            <a href="event.html?id=sandbox-v2" class="btn" style="background:transparent;color:#eceae3;border-color:#eceae3;"><span>SEE V2.0 RECAP</span><span>↗</span></a>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="hero-visual" style="min-height:360px;">
+            <img src="assets/sandbox-corridor.jpg" alt="Monochrome server corridor representing SandBox V3.0" />
+            <span class="hero-visual-id">CODE: SBX-03</span>
+            <span class="hero-visual-badge">REGISTRATIONS OPENING SOON</span>
+          </div>
+          <div class="hero-right-foot">
+            <span>ON CAMPUS · IN PERSON</span>
+            <span>DAY 1 12:00 → DAY 2 12:00</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRACKS 3-COL -->
+      <section class="mission-grid">
+        <article class="mission-card">
+          <span class="kicker">TRACK 01</span>
+          <h3>WEB<br>SECURITY</h3>
+          <p>Harden modern APIs, audit auth flows, squash injection vectors, and build resilient web apps under live attack conditions.</p>
+        </article>
+        <article class="mission-card">
+          <span class="kicker">TRACK 02</span>
+          <h3>NETWORKING &amp;<br>DEFENCE</h3>
+          <p>Traffic inspection, anomaly detection, firewall hardening, and defensive visibility across simulated enterprise topologies.</p>
+        </article>
+        <article class="mission-card">
+          <span class="kicker">TRACK 03</span>
+          <h3>SYSTEM<br>HARDENING</h3>
+          <p>OS lock-down, container security, privilege boundaries, and automated remediation tooling engineered for real production stakes.</p>
+        </article>
+      </section>
+
+      <!-- LIVE // PRINT YOUR PASS BUILDER -->
+      <section class="pass-layout" id="pass-builder">
+        <div class="pass-controls">
+          <div>
+            <span class="kicker"><span class="kicker-dot"></span> INTERACTIVE PREVIEW</span>
+            <h2 class="display" style="font-size:2.6rem;margin-top:0.35rem;">// PRINT YOUR PASS</h2>
+            <p style="font-size:0.9rem;color:var(--ink-muted);margin:0.4rem 0 0;">
+              Preview your brutalist SandBox V3.0 lanyard ticket in real time. Copy the pass code or hit Print.
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="pass-name">YOUR NAME</label>
+            <input type="text" id="pass-name" value="ARIA VERMA" maxlength="24" placeholder="ENTER YOUR NAME" />
+          </div>
+
+          <div class="field">
+            <label for="pass-team">TEAM NAME</label>
+            <input type="text" id="pass-team" value="TEAM DEDSEC" maxlength="26" placeholder="ENTER TEAM NAME" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="pass-track">TRACK</label>
+              <select id="pass-track">
+                <option value="WEB SECURITY">WEB SECURITY</option>
+                <option value="NETWORKING">NETWORKING</option>
+                <option value="SYSTEM HARDENING">SYSTEM HARDENING</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pass-style">BADGE STYLE</label>
+              <select id="pass-style">
+                <option value="acid">ACID LIME</option>
+                <option value="yellow">SIGNAL YELLOW</option>
+                <option value="red">VERMILION RED</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-top:0.35rem;">
+            <button type="button" class="btn btn-accent" id="btn-print-pass"><span>PRINT PASS</span><span>⎙</span></button>
+            <button type="button" class="btn" id="btn-copy-code"><span>COPY PASS ID</span><span>⧉</span></button>
+            <button type="button" class="btn" id="btn-rand-id"><span>REGEN ID</span><span>↻</span></button>
+          </div>
+        </div>
+
+        <div class="pass-preview-area">
+          <div class="lanyard-pass" id="lanyard-pass">
+            <div class="lanyard-slot" aria-hidden="true"></div>
+            <div class="lanyard-band" id="pass-band">
+              <span>AEGIS · SANDBOX V3.0</span>
+              <span id="pass-badge-id">SBX-27-4091</span>
+            </div>
+            <div class="lanyard-body">
+              <div class="mono" style="font-size:0.7rem;opacity:0.72;margin-bottom:0.35rem;">PARTICIPANT CREDENTIAL // 24H ACCESS</div>
+              <div class="lanyard-name" id="preview-name">ARIA VERMA</div>
+              <div class="lanyard-team" id="preview-team">// TEAM DEDSEC</div>
+              <div class="tag-row" style="margin-top:1.1rem;">
+                <span class="tag" style="color:#eceae3;border-color:#eceae3;" id="preview-track">WEB SECURITY</span>
+                <span class="tag" style="color:#eceae3;border-color:#eceae3;">DSCE · MAR 2027</span>
+              </div>
+            </div>
+            <div class="lanyard-foot">
+              <svg id="pass-barcode" width="190" height="44" viewBox="0 0 190 44" aria-label="Decorative pass barcode"></svg>
+              <div class="mono" style="font-size:0.68rem;text-align:right;line-height:1.35;">
+                MEAL PASS: YES<br>
+                STATUS: PREVIEW
+              </div>
+            </div>
+          </div>
+          <span class="mono" style="font-size:0.7rem;color:var(--ink-muted);">Preview badge only — official passes issue upon registration.</span>
+        </div>
+      </section>
+    </main>
+
+    <div id="site-footer"></div>
+  </div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    (function () {
+      const nameIn = document.getElementById("pass-name");
+      const teamIn = document.getElementById("pass-team");
+      const trackIn = document.getElementById("pass-track");
+      const styleIn = document.getElementById("pass-style");
+
+      const pName = document.getElementById("preview-name");
+      const pTeam = document.getElementById("preview-team");
+      const pTrack = document.getElementById("preview-track");
+      const pId = document.getElementById("pass-badge-id");
+      const band = document.getElementById("pass-band");
+      const passCard = document.getElementById("lanyard-pass");
+      const barcode = document.getElementById("pass-barcode");
+
+      let salt = 4091;
+
+      function hashCode(str) {
+        let h = salt;
+        for (let i = 0; i < str.length; i++) {
+          h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+        }
+        return String(Math.abs(h) % 9000 + 1000);
+      }
+
+      function drawBarcode(seed) {
+        let bars = "";
+        let x = 0;
+        let v = parseInt(seed, 10) || 1234;
+        while (x < 188) {
+          v = (v * 1103515245 + 12345) & 0x7fffffff;
+          const w = (v % 4) + 2;
+          const gap = ((v >> 3) % 3) + 2;
+          bars += `<rect x="${x}" y="0" width="${w}" height="44" fill="#eceae3"/>`;
+          x += w + gap;
+        }
+        barcode.innerHTML = bars;
+      }
+
+      const palette = {
+        acid: "#93ea1e",
+        yellow: "#ffd400",
+        red: "#ff3b1f"
+      };
+
+      function updatePass() {
+        const n = (nameIn.value || "YOUR NAME").toUpperCase();
+        const t = (teamIn.value || "SOLO HACKER").toUpperCase();
+        const tr = trackIn.value;
+        const c = palette[styleIn.value] || palette.acid;
+        const code = hashCode(n + t + tr);
+
+        pName.textContent = n;
+        pTeam.textContent = `// ${t}`;
+        pTeam.style.color = c;
+        pTrack.textContent = tr;
+        pId.textContent = `SBX-27-${code}`;
+        band.style.background = c;
+        band.style.color = "#0b0c0a";
+        passCard.style.boxShadow = `10px 10px 0 ${c}`;
+        drawBarcode(code);
+      }
+
+      [nameIn, teamIn, trackIn, styleIn].forEach((el) => el.addEventListener("input", updatePass));
+      document.getElementById("btn-rand-id").addEventListener("click", () => {
+        salt = Math.floor(Math.random() * 8999 + 1000);
+        updatePass();
+        window.showToast(`NEW PASS ID: ${pId.textContent}`);
+      });
+      document.getElementById("btn-copy-code").addEventListener("click", () => {
+        window.copyText(pId.textContent, pId.textContent);
+      });
+      document.getElementById("btn-print-pass").addEventListener("click", () => {
+        window.print();
+      });
+
+      updatePass();
+    })();
+  </script>
+</body>
+</html>
