@@ -191,10 +191,8 @@
               if (i < Math.floor(resolved)) {
                 sp.textContent = sp.dataset.final;
                 sp.classList.remove("scrambling");
-                if (sp.dataset.final === ".") sp.classList.add("pulse");
               } else {
                 done = false;
-                sp.classList.remove("pulse");
                 sp.classList.add("scrambling");
                 const pool = (sp.dataset.final === "I" || sp.dataset.final === ".") ? NARROW_GLYPHS : GLYPHS;
                 sp.textContent = pool[Math.floor(Math.random() * pool.length)];
@@ -252,15 +250,6 @@
         new ResizeObserver(syncWidths).observe(stack);
       } else {
         window.addEventListener("resize", syncWidths);
-      }
-
-      let cycleIdx = 0;
-      if (!reduceMotion) {
-        setInterval(() => {
-          if (document.hidden || activeLines.size > 0) return;
-          scrambleLine(cycleIdx % lines.length, { delay: 0, stepMs: 34, speed: 0.48 });
-          cycleIdx++;
-        }, 5500);
       }
     })();
 

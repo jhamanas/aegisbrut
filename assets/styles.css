@@ -1990,25 +1990,7 @@ img {
   opacity: 0.55;
 }
 
-/* Hard terminal-dot pulse on the final period of each locked word */
-.cipher-line .glyph-dot.pulse {
-  animation: dot-blink 1.15s steps(2, start) infinite;
-}
-
-.cipher-line:nth-child(2) .glyph-dot.pulse {
-  animation-delay: 0.35s;
-}
-
-.cipher-line:nth-child(3) .glyph-dot.pulse {
-  animation-delay: 0.7s;
-}
-
-@keyframes dot-blink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0.28; }
-}
-
-/* Subtle scanline sweep across hero title on load/replay */
+/* Status readout below cipher headline */
 .cipher-meta-status {
   font-family: var(--font-mono);
   font-size: 0.68rem;
@@ -2071,6 +2053,11 @@ img {
   background: currentColor;
   display: inline-block;
   animation: dot-blink 1s steps(2, start) infinite;
+}
+
+@keyframes dot-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.25; }
 }
 
 .hero-visual.is-shell-trigger:hover .shell-open-pill {
