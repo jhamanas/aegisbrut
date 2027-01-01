@@ -463,9 +463,10 @@ window.AEGIS_DATA = {
   ]
 };
 
-/* Helper for optimized Cloudinary delivery */
-window.optimizeCloudinary = function (url, width) {
+/* Helper for optimized Cloudinary delivery (right-sized, fast decode — avoids excessive dpr_auto blow-up) */
+window.optimizeCloudinary = function (url, width, quality) {
   if (!url || !url.includes("/upload/")) return url || "";
   const w = width ? `w_${width},c_limit,` : "";
-  return url.replace("/upload/", `/upload/f_auto,q_auto,${w}dpr_auto/`);
+  const q = quality ? `q_${quality}` : "q_auto:good";
+  return url.replace("/upload/", `/upload/f_auto,${q},${w}/`.replace(",/", "/"));
 };

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/styles.css?v=2" />
+  <link rel="stylesheet" href="assets/styles.css?v=3" />
 </head>
 <body>
   <div class="site-shell">
@@ -29,21 +29,22 @@
 
       <section class="filter-bar">
         <div class="chip-group" id="gallery-filters"></div>
-        <span class="mono" style="font-size:0.7rem;color:var(--ink-muted);">TAP ANY PHOTO TO EXPAND · KEYS: ← / → / ESC</span>
+        <span class="mono" style="font-size:0.7rem;color:var(--ink-muted);">TAP / SWIPE · KEYS: ← / → / ESC</span>
       </section>
 
       <section class="gallery-grid" id="gallery-grid"></section>
     </main>
 
-    <!-- LIGHTBOX MODAL -->
+    <!-- FAST PRELOADING LIGHTBOX MODAL -->
     <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
       <div class="lightbox-inner">
         <div class="lightbox-bar">
           <span id="lb-caption">EVENT</span>
           <span id="lb-counter">1 / 40</span>
         </div>
-        <div class="lightbox-img-wrap">
-          <img id="lb-img" src="" alt="" />
+        <div class="lightbox-img-wrap" id="lb-wrap" title="Click left/right or swipe to traverse">
+          <div class="lb-loader" aria-hidden="true"></div>
+          <img id="lb-img" src="" alt="" decoding="async" />
         </div>
         <div class="lightbox-controls">
           <button type="button" class="lightbox-btn" id="lb-prev">← PREV</button>
@@ -64,6 +65,40 @@
       let activeAlbum = "all";
       let currentPhotos = [];
       let lbIdx = 0;
+      let reqToken = 0;
+
+      // In-memory decoded image cache for instant 0ms next/prev navigation
+      const loadedFull = new Set();
+      const preloadMap = new Map();
+
+      const thumbUrl = (src) => window.optimizeCloudinary(src, 480, "auto:eco");
+      const fullUrl = (src) => window.optimizeCloudinary(src, 1200, "auto:good");
+
+      function preloadIndex(i) {
+        if (!currentPhotos.length) return;
+        const idx = (i + currentPhotos.length) % currentPhotos.length;
+        const url = fullUrl(currentPhotos[idx].src);
+        if (loadedFull.has(url) || preloadMap.has(url)) return;
+        const img = new Image();
+        img.decoding = "async";
+        img.src = url;
+        preloadMap.set(url, img);
+        const markDone = () => {
+          loadedFull.add(url);
+          preloadMap.delete(url);
+        };
+        if (img.decode) {
+          img.decode().then(markDone, markDone);
+        } else {
+          img.onload = markDone;
+          img.onerror = markDone;
+        }
+      }
+
+      function preloadNeighbors(centerIdx) {
+        // Prioritize immediate next/prev first, then next few ahead
+        [1, -1, 2, 3, -2].forEach((delta) => preloadIndex(centerIdx + delta));
+      }
 
       const filtersEl = document.getElementById("gallery-filters");
       const gridEl = document.getElementById("gallery-grid");
@@ -85,38 +120,80 @@
         countEl.textContent = `SHOWING ${currentPhotos.length} PHOTOS`;
         gridEl.innerHTML = currentPhotos.map((p, i) => `
           <button type="button" class="gallery-item" data-idx="${i}" aria-label="View ${p.event} photo ${i + 1}">
-            <img src="${window.optimizeCloudinary(p.src, 560)}" alt="${p.event} photo ${i + 1}" loading="lazy" />
+            <img src="${thumbUrl(p.src)}" alt="${p.event} photo ${i + 1}" loading="${i < 8 ? "eager" : "lazy"}" decoding="async" />
             <span class="gallery-cap">${p.event} // #${String(i + 1).padStart(2, "0")}</span>
           </button>
         `).join("");
 
         gridEl.querySelectorAll(".gallery-item").forEach((btn) => {
-          btn.addEventListener("click", () => openLightbox(Number(btn.dataset.idx)));
+          const i = Number(btn.dataset.idx);
+          btn.addEventListener("pointerenter", () => {
+            preloadIndex(i);
+            preloadIndex(i + 1);
+          }, { once: true });
+          btn.addEventListener("click", () => openLightbox(i));
         });
       }
 
       const lb = document.getElementById("lightbox");
+      const lbWrap = document.getElementById("lb-wrap");
       const lbImg = document.getElementById("lb-img");
       const lbCap = document.getElementById("lb-caption");
       const lbCount = document.getElementById("lb-counter");
 
       function showSlide(i) {
         if (!currentPhotos.length) return;
+        const myToken = ++reqToken;
         lbIdx = (i + currentPhotos.length) % currentPhotos.length;
         const p = currentPhotos[lbIdx];
-        lbImg.src = window.optimizeCloudinary(p.src, 1400);
+        const tUrl = thumbUrl(p.src);
+        const fUrl = fullUrl(p.src);
+
         lbImg.alt = p.event;
         lbCap.textContent = p.event.toUpperCase();
         lbCount.textContent = `${lbIdx + 1} / ${currentPhotos.length}`;
+
+        if (loadedFull.has(fUrl)) {
+          // Instant 0ms swap from decoded memory cache
+          lbWrap.classList.remove("is-loading");
+          lbImg.src = fUrl;
+        } else {
+          // Show cached grid thumbnail immediately so traversal never stalls on black screen
+          lbImg.src = tUrl;
+          lbWrap.classList.add("is-loading");
+          const hi = new Image();
+          hi.decoding = "async";
+          hi.src = fUrl;
+          const applyHi = () => {
+            loadedFull.add(fUrl);
+            if (myToken !== reqToken) return;
+            lbImg.src = fUrl;
+            lbWrap.classList.remove("is-loading");
+          };
+          if (hi.decode) {
+            hi.decode().then(applyHi, () => {
+              if (myToken === reqToken) lbWrap.classList.remove("is-loading");
+            });
+          } else {
+            hi.onload = applyHi;
+            hi.onerror = () => {
+              if (myToken === reqToken) lbWrap.classList.remove("is-loading");
+            };
+          }
+        }
+
+        preloadNeighbors(lbIdx);
       }
 
       function openLightbox(i) {
         showSlide(i);
         lb.classList.add("open");
+        document.body.classList.add("menu-open");
       }
 
       function closeLightbox() {
         lb.classList.remove("open");
+        document.body.classList.remove("menu-open");
       }
 
       document.getElementById("lb-prev").addEventListener("click", () => showSlide(lbIdx - 1));
@@ -124,6 +201,29 @@
       document.getElementById("lb-close").addEventListener("click", closeLightbox);
       lb.addEventListener("click", (e) => {
         if (e.target === lb) closeLightbox();
+      });
+
+      // Swipe left/right on mobile + click left/right edge of photo on desktop
+      let swipeStartX = 0;
+      let swipeMoved = false;
+      lbWrap.addEventListener("pointerdown", (e) => {
+        swipeStartX = e.clientX;
+        swipeMoved = false;
+      });
+      lbWrap.addEventListener("pointermove", (e) => {
+        if (Math.abs(e.clientX - swipeStartX) > 12) swipeMoved = true;
+      });
+      lbWrap.addEventListener("pointerup", (e) => {
+        const dx = e.clientX - swipeStartX;
+        if (Math.abs(dx) > 45) {
+          showSlide(dx < 0 ? lbIdx + 1 : lbIdx - 1);
+          return;
+        }
+        if (!swipeMoved) {
+          const rect = lbWrap.getBoundingClientRect();
+          const relX = (e.clientX - rect.left) / rect.width;
+          showSlide(relX < 0.35 ? lbIdx - 1 : lbIdx + 1);
+        }
       });
 
       document.addEventListener("keydown", (e) => {
