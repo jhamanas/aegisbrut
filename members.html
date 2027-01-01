@@ -61,7 +61,7 @@
 
   <script src="assets/data.js"></script>
   <script src="assets/members-data.js"></script>
-  <script src="assets/app.js?v=7"></script>
+  <script src="assets/app.js?v=8"></script>
   <script>
     (function () {
       const D = window.AEGIS_DATA;
@@ -193,7 +193,7 @@
                       ~/${esc(handle)} $ cat about.txt
                     </div>
                     <p style="line-height:1.55;margin:0.85rem 0 0;color:var(--term-text);font-size:0.78rem;max-height:240px;overflow-y:auto;">
-                      ${m.bio ? esc(m.bio) : `${esc(m.position || "Member")} · AEGIS Cyber Security Club, DSCE Bengaluru.`}
+                      ${m.bio ? esc(m.bio) : `${esc(m.position || "Member")} · AEGIS Cyber Security Club.`}
                     </p>
                     ${backLinksHtml ? `<div class="member-socials">${backLinksHtml}</div>` : ""}
                   </div>

@@ -158,7 +158,7 @@
           <img src="assets/aegis-navbar.png" alt="AEGIS" class="brand-logo" />
           <span class="brand-word">AEGIS<span class="brand-dot">.</span></span>
         </a>
-        <div class="nav-cell nav-meta">DEPT. OF CSE (CYBER SECURITY)<br>DSCE · BENGALURU · EST. 2024</div>
+        <div class="nav-cell nav-meta">DEPT. OF CSE (CYBER SECURITY)<br>BENGALURU · EST. 2024</div>
         <a href="about.html" class="nav-cell nav-link ${isActive("about.html")}">ABOUT</a>
         <a href="events.html" class="nav-cell nav-link ${isActive("events.html")}">EVENTS</a>
         <a href="members.html" class="nav-cell nav-link ${isActive("members.html")}">MEMBERS</a>
@@ -286,7 +286,7 @@
           </div>
         </div>
         <div class="footer-bottom">
-          <span>© 2026 AEGIS CYBER SECURITY CLUB · DSCE</span>
+          <span>© 2026 AEGIS CYBER SECURITY CLUB</span>
           <span>DECRYPT . DECODE . DECIPHER</span>
           <span>BRUT. × ACID EDITION</span>
         </div>
@@ -359,13 +359,13 @@
     function commandsMap() {
       return {
         help: () => `Commands:\n  whoami          → club identity\n  mission         → read mission.md\n  ls              → list all pages\n  cd <page>       → navigate (e.g. cd gallery)\n  events          → 06 flagship events\n  wins            → hall of fame podiums\n  contact         → email, phone & address\n  cat flag.txt    → capture the sample flag\n  theme [name]    → cycle or set (light/acid/uv/lilac/plum)\n  clear / exit    → clear or close shell`,
-        whoami: () => `${(D.about && D.about.whoWeAre ? D.about.whoWeAre.join("\n") : "AEGIS Cyber Security Club")}\nDSCE Bengaluru · est. 2024`,
+        whoami: () => `${(D.about && D.about.whoWeAre ? D.about.whoWeAre.join("\n") : "AEGIS Cyber Security Club")}\nBengaluru · est. 2024`,
         mission: () => (D.about && D.about.mission ? D.about.mission.join("\n\n") : "Execution first."),
         ls: () => `home/         about/        events/\nmembers/      wins/         gallery/\nglitchcraft/  sandbox/      contact/`,
         events: () => (D.events || []).map((e) => `${e.num}  ${e.title}  [${e.date}]`).join("\n"),
         wins: () => (D.achievements || []).slice(0, 5).map((w) => `${w.num}  ${w.title} — ${w.result}`).join("\n"),
         contact: () => D.club ? `Email: ${D.club.email}\nPhone: ${D.club.phonePrimary}\nCampus: ${D.club.address}` : "",
-        "cat flag.txt": () => `AEGIS{decrypt_decode_decipher_dsce}\nFlag captured. Check 'cd events' for real CTFs.`,
+        "cat flag.txt": () => `AEGIS{decrypt_decode_decipher}\nFlag captured. Check 'cd events' for real CTFs.`,
         theme: () => {
           window.toggleAegisTheme();
           const cur = getPalette(getSavedTheme());
@@ -379,7 +379,7 @@
       const clean = String(raw || "").trim();
       const cmd = clean.toLowerCase();
       if (!cmd) return;
-      print(`aegis@dsce:~$ ${clean}`, "cmd-line");
+      print(`aegis@club:~$ ${clean}`, "cmd-line");
 
       if (cmd === "clear") {
         outputEl.innerHTML = "";
@@ -465,7 +465,7 @@
           <button type="button" class="term-chip" data-gcmd="exit">exit</button>
         </div>
         <form class="hero-shell-input-row" id="g-shell-form">
-          <span class="prompt">aegis@dsce:~$</span>
+          <span class="prompt">aegis@club:~$</span>
           <input type="text" id="g-shell-input" autocomplete="off" spellcheck="false" placeholder="type 'help' or 'cd events'..." aria-label="Global terminal command input" />
         </form>
       </div>

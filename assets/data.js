@@ -4,7 +4,7 @@ window.AEGIS_DATA = {
   club: {
     name: "AEGIS",
     tagline: "Decrypt . Decode . Decipher",
-    shortMeta: "DEPT. OF CSE (CYBER SECURITY)<br>DSCE · BENGALURU · EST. 2024",
+    shortMeta: "DEPT. OF CSE (CYBER SECURITY)<br>BENGALURU · EST. 2024",
     college: "Dayananda Sagar College of Engineering",
     accreditation: "Accredited by NAAC with 'A' Grade · Autonomous · VTU Belagavi · ISO 9001-2015 Certified Institution",
     address: "Shavige Malleshwara Hills, Kumaraswamy Layout, Bengaluru - 560111",
@@ -87,7 +87,7 @@ window.AEGIS_DATA = {
       status: "COMPLETED",
       date: "5TH & 6TH MARCH, 2026",
       duration: "12 HOURS",
-      venue: "Dayananda Sagar College of Engineering, Bangalore",
+      venue: "Bengaluru · On Campus",
       eligibility: "Students from all over the world",
       format: "INPERSON",
       code: "GLITCHCRAFT-002",
@@ -96,7 +96,7 @@ window.AEGIS_DATA = {
       tagline: "Glitchcraft — Decode the glitch. Defend the future.",
       description: "A unique convergence of technology and creativity featuring 7 curated sub-events that challenge both technical prowess and artistic expression — with a ₹10,000+ total prize pool.",
       tracks: ["Cryptography", "Pattern Analysis", "Logic Puzzles", "Reverse Thinking"],
-      logistics: ["7 curated sub-events (₹1,500 pool each)", "2 days · 50+ participating teams", "On-campus at DSCE Bengaluru"]
+      logistics: ["7 curated sub-events (₹1,500 pool each)", "2 days · 50+ participating teams", "On-campus, Bengaluru"]
     },
     {
       id: "sandbox-v2",
@@ -107,7 +107,7 @@ window.AEGIS_DATA = {
       status: "COMPLETED",
       date: "7TH & 8TH MARCH 2026",
       duration: "24 HOURS",
-      venue: "Dayananda Sagar College of Engineering, Bangalore",
+      venue: "Bengaluru · On Campus",
       eligibility: "Students from all over the world",
       format: "INPERSON",
       code: "RECURZIVE-V3",
@@ -117,7 +117,7 @@ window.AEGIS_DATA = {
       tagline: "The ultimate 24-hour international hackathon returns!",
       description: "The ultimate 24-hour international hackathon returns! Join brilliant minds from around the globe to build innovative solutions, compete for amazing prizes, and push the boundaries of technology.",
       tracks: ["Web Security", "Networking", "System Hardening", "Hackathon"],
-      logistics: ["24-hour in-person sprint", "Devfolio submission portal", "DSCE Bengaluru campus"]
+      logistics: ["24-hour in-person sprint", "Devfolio submission portal", "Bengaluru · On Campus"]
     },
     {
       id: "sandbox-v1",
@@ -128,13 +128,13 @@ window.AEGIS_DATA = {
       status: "COMPLETED",
       date: "1ST MARCH 2025",
       duration: "24 HOURS",
-      venue: "Dayananda Sagar College of Engineering, Bangalore",
+      venue: "Bengaluru · On Campus",
       eligibility: "Students from all over the world",
       format: "INPERSON",
       code: "RECURZIVE-V2",
       thumbnail: "https://res.cloudinary.com/dyiohvauq/image/upload/v1769298651/aegis/events/sandbox.jpg",
       url: "event.html?id=sandbox-v1",
-      tagline: "Inaugural 24-hour cyber security hackathon at DSCE.",
+      tagline: "Inaugural 24-hour cyber security hackathon.",
       description: "The ultimate 24-hour international hackathon returns! Join brilliant minds from around the globe to build innovative solutions, compete for amazing prizes, and push the boundaries of technology.",
       tracks: ["Web Security", "Networking", "System Hardening", "Hackathon"],
       logistics: ["24-hour inaugural sprint", "Hands-on mentor rounds", "Live judging & demos"]
@@ -148,7 +148,7 @@ window.AEGIS_DATA = {
       status: "COMPLETED",
       date: "27 FEBRUARY, 2025",
       duration: "12 HOURS",
-      venue: "Dayananda Sagar College of Engineering, Bangalore",
+      venue: "Bengaluru · On Campus",
       eligibility: "Students from all over the world",
       format: "INPERSON",
       code: "GLITCHCRAFT-001",
@@ -157,7 +157,7 @@ window.AEGIS_DATA = {
       tagline: "Glitchcraft — Decode the glitch. Defend the future.",
       description: "First edition of AEGIS's cryptography and logic puzzle fest — testing pattern analysis, classical & modern ciphers, reverse thinking, and attention to detail.",
       tracks: ["Cryptography", "Pattern Analysis", "Logic Puzzles", "Reverse Thinking"],
-      logistics: ["Multi-round cipher ladder", "Open campus participation", "DSCE Bengaluru"]
+      logistics: ["Multi-round cipher ladder", "Open campus participation", "Bengaluru"]
     },
     {
       id: "aegis-ctf-2024",
@@ -168,7 +168,7 @@ window.AEGIS_DATA = {
       status: "COMPLETED",
       date: "18TH SEPTEMBER 2024",
       duration: "6 HOURS",
-      venue: "Dayananda Sagar College of Engineering, Bangalore",
+      venue: "Bengaluru · On Campus",
       eligibility: "2nd and 3rd year engineering students",
       format: "INPERSON",
       code: "AEGIS-CTF-2024",
@@ -188,7 +188,7 @@ window.AEGIS_DATA = {
       status: "COMPLETED",
       date: "10TH JULY 2024",
       duration: "8 HOURS",
-      venue: "Dayananda Sagar College of Engineering, Bangalore",
+      venue: "Bengaluru · On Campus",
       eligibility: "Open to all students",
       format: "INPERSON",
       code: "DECIPHER-CTF-2024",
@@ -329,7 +329,7 @@ window.AEGIS_DATA = {
       result: "1st Position",
       year: "Sep 27, 2025",
       category: "HACKATHON",
-      description: "Secured 1st position in track AI-first campus digitization in Udaya 1.0 Hackathon held on 27th September 2025 by Computer Science And Design Department of DSCE, Bangalore.",
+      description: "Secured 1st position in track AI-first campus digitization in Udaya 1.0 Hackathon held on 27th September 2025 by Computer Science And Design Department, Bengaluru.",
       members: ["Devansh Pateriya", "Keshav Lath", "Shubham Verma", "Tanmay Srivastava"],
       image: "https://res.cloudinary.com/dyiohvauq/image/upload/v1770023483/uploads/d5k2swdbkvgsgpm2o7lx.jpg",
       matrixScore: [1,1,1,1,1,1,1,1]
@@ -355,7 +355,7 @@ window.AEGIS_DATA = {
       result: "3rd Place (100m)",
       year: "2025",
       category: "SPORTS",
-      description: "Secured 3rd place in the 100-meter Athletics Event during the Annual Sports Day organized by DSCE.",
+      description: "Secured 3rd place in the 100-meter Athletics Event during the Annual Sports Day.",
       members: ["Dhanya A R"],
       image: "https://res.cloudinary.com/dyiohvauq/image/upload/v1769367075/aegis/events/achievement.jpg",
       matrixScore: [1,1,1,1,1,0,0,0]
