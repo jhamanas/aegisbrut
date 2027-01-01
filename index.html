@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/styles.css?v=7" />
+  <link rel="stylesheet" href="assets/styles.css?v=8" />
 </head>
 <body>
   <div class="site-shell landing-shell">
@@ -104,7 +104,7 @@
   </div>
 
   <script src="assets/data.js"></script>
-  <script src="assets/app.js?v=3"></script>
+  <script src="assets/app.js?v=4"></script>
   <script>
     /* 1. Wireframe Globe + Cipher Decrypt Headline */
     (function () {
@@ -374,6 +374,19 @@
             setTimeout(() => { location.href = routes[target]; }, 380);
           } else {
             print(`no such directory: ${target}. Try 'ls'.`, "cmd-alert");
+          }
+          return;
+        }
+        if (cmd === "theme list") {
+          print((window.AEGIS_PALETTES || []).map((p) => `  ${p.id.padEnd(10)} → ${p.label}`).join("\n"));
+          return;
+        }
+        if (cmd.startsWith("theme ")) {
+          const name = cmd.slice(6).trim();
+          if (window.setAegisTheme(name)) {
+            print(`Palette set → ${name.toUpperCase()}.`);
+          } else {
+            print(`Unknown palette: ${name}. Try: light, acid, uv, lilac, plum.`, "cmd-alert");
           }
           return;
         }

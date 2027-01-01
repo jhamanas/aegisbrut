@@ -5,32 +5,81 @@
 (function () {
   const THEME_KEY = "aegis_brutal_theme";
 
+  const PALETTES = [
+    { id: "light",    label: "BRUT. LIGHT",  swatches: ["#f4f3ee", "#ff3b1f", "#ffd400"] },
+    { id: "acid",     label: "ACID DARK",    swatches: ["#10110f", "#93ea1e", "#eceae3"] },
+    { id: "uv",       label: "ULTRA VIOLET", swatches: ["#0e0a16", "#a855f7", "#e8ff3b"] },
+    { id: "lavender", label: "LILAC BRUT.",  swatches: ["#f3eefc", "#7c3aed", "#ffd83b"] },
+    { id: "cyber",    label: "PLUM NOIR",    swatches: ["#160a26", "#e879f9", "#a3e635"] }
+  ];
+
+  const PALETTE_IDS = PALETTES.map((p) => p.id);
+
+  function getPalette(id) {
+    return PALETTES.find((p) => p.id === id) || PALETTES[0];
+  }
+
   function getSavedTheme() {
     try {
-      return localStorage.getItem(THEME_KEY) || "light";
+      const saved = localStorage.getItem(THEME_KEY);
+      return PALETTE_IDS.includes(saved) ? saved : "light";
     } catch {
       return "light";
     }
   }
 
   function applyTheme(theme) {
-    const valid = theme === "acid" ? "acid" : "light";
-    document.documentElement.setAttribute("data-theme", valid);
+    const pal = getPalette(theme);
+    document.documentElement.setAttribute("data-theme", pal.id);
     try {
-      localStorage.setItem(THEME_KEY, valid);
+      localStorage.setItem(THEME_KEY, pal.id);
     } catch {}
     document.querySelectorAll("[data-mode-label]").forEach((el) => {
-      el.textContent = valid === "acid" ? "BRUT. LIGHT" : "ACID DARK";
+      el.textContent = pal.label;
+    });
+    document.querySelectorAll("[data-palette-id]").forEach((el) => {
+      el.classList.toggle("active", el.dataset.paletteId === pal.id);
     });
   }
 
   applyTheme(getSavedTheme());
 
+  window.AEGIS_PALETTES = PALETTES;
+
+  window.setAegisTheme = function (id) {
+    const aliases = {
+      brut: "light",
+      day: "light",
+      dark: "acid",
+      violet: "uv",
+      purple: "uv",
+      ultraviolet: "uv",
+      lilac: "lavender",
+      lav: "lavender",
+      plum: "cyber",
+      magenta: "cyber"
+    };
+    const resolved = aliases[id] || id;
+    if (!PALETTE_IDS.includes(resolved)) return false;
+    const pal = getPalette(resolved);
+    applyTheme(pal.id);
+    window.showToast(`PALETTE → ${pal.label}`);
+    return true;
+  };
+
   window.toggleAegisTheme = function () {
-    const cur = document.documentElement.getAttribute("data-theme") === "acid" ? "acid" : "light";
-    const next = cur === "acid" ? "light" : "acid";
-    applyTheme(next);
-    window.showToast(next === "acid" ? "MODE → ACID DARK ENABLED" : "MODE → BRUT. LIGHT ENABLED");
+    const cur = getSavedTheme();
+    const idx = PALETTE_IDS.indexOf(cur);
+    const next = PALETTES[(idx + 1) % PALETTES.length];
+    applyTheme(next.id);
+    window.showToast(`PALETTE → ${next.label}`);
+  };
+
+  window.togglePaletteMenu = function (e) {
+    if (e) e.stopPropagation();
+    const menu = document.getElementById("palette-menu");
+    if (!menu) return;
+    menu.classList.toggle("open");
   };
 
   window.showToast = function (msg) {
@@ -111,9 +160,10 @@
         <a href="members.html" class="nav-cell nav-link ${isActive("members.html")}">MEMBERS</a>
         <a href="achievements.html" class="nav-cell nav-link ${isActive("achievements.html")}">WINS</a>
         <a href="gallery.html" class="nav-cell nav-link ${isActive("gallery.html")}">GALLERY</a>
-        <button type="button" class="nav-cell nav-mode-btn" onclick="window.toggleAegisTheme()" title="Toggle Light/Acid Dark (shortcut: T)">
+        <button type="button" class="nav-cell nav-mode-btn" id="nav-palette-btn" onclick="window.togglePaletteMenu(event)" title="Pick color palette (shortcut: T to cycle)">
           <span class="mode-swatch"></span>
-          <span data-mode-label>ACID DARK</span>
+          <span data-mode-label>BRUT. LIGHT</span>
+          <span style="font-size:0.62rem;opacity:0.7;">▾</span>
         </button>
         <a href="contact.html" class="nav-cell nav-cta ${isActive("contact.html")}">
           <span>CONTACT</span>
@@ -121,6 +171,20 @@
         </a>
         <button type="button" class="nav-burger" id="nav-burger" aria-expanded="false" aria-controls="mobile-drawer">MENU [+]</button>
       </header>
+      <div class="palette-menu" id="palette-menu" role="menu" aria-label="Color palettes">
+        <div class="palette-menu-head">
+          <span>PALETTES (05)</span>
+          <span>[T] CYCLE</span>
+        </div>
+        ${PALETTES.map((p) => `
+          <button type="button" class="palette-opt" role="menuitem" data-palette-id="${p.id}">
+            <span>${p.label}</span>
+            <span class="palette-chips">
+              ${p.swatches.map((c) => `<span style="background:${c};"></span>`).join("")}
+            </span>
+          </button>
+        `).join("")}
+      </div>
       <nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile Navigation">
         <a href="index.html" class="${isActive("index.html")}"><span>00 HOME</span><span>↗</span></a>
         <a href="about.html" class="${isActive("about.html")}"><span>01 ABOUT US</span><span>↗</span></a>
@@ -129,13 +193,36 @@
         <a href="achievements.html" class="${isActive("achievements.html")}"><span>04 ACHIEVEMENTS</span><span>↗</span></a>
         <a href="gallery.html" class="${isActive("gallery.html")}"><span>05 GALLERY</span><span>↗</span></a>
         <a href="contact.html" class="${isActive("contact.html")}"><span>06 CONTACT AEGIS</span><span>↗</span></a>
-        <button type="button" onclick="window.toggleAegisTheme()">
-          <span>SWITCH MODE</span><span data-mode-label>ACID DARK</span>
-        </button>
+        <div class="mobile-palette-grid" aria-label="Choose palette">
+          ${PALETTES.map((p) => `
+            <button type="button" class="mobile-palette-btn" data-palette-id="${p.id}">
+              <span>${p.label}</span>
+              <span class="palette-chips">
+                <span style="background:${p.swatches[1]};"></span>
+                <span style="background:${p.swatches[2]};"></span>
+              </span>
+            </button>
+          `).join("")}
+        </div>
       </nav>
     `;
 
     applyTheme(getSavedTheme());
+
+    const paletteMenu = document.getElementById("palette-menu");
+    document.querySelectorAll("[data-palette-id]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        window.setAegisTheme(btn.dataset.paletteId);
+        if (paletteMenu) paletteMenu.classList.remove("open");
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (paletteMenu && paletteMenu.classList.contains("open") && !paletteMenu.contains(e.target) && e.target.id !== "nav-palette-btn") {
+        paletteMenu.classList.remove("open");
+      }
+    });
 
     const burger = document.getElementById("nav-burger");
     const drawer = document.getElementById("mobile-drawer");
@@ -268,7 +355,7 @@
 
     function commandsMap() {
       return {
-        help: () => `Commands:\n  whoami          → club identity\n  mission         → read mission.md\n  ls              → list all pages\n  cd <page>       → navigate (e.g. cd gallery)\n  events          → 06 flagship events\n  wins            → hall of fame podiums\n  contact         → email, phone & address\n  cat flag.txt    → capture the sample flag\n  theme           → flip BRUT. Light / ACID Dark\n  clear / exit    → clear or close shell`,
+        help: () => `Commands:\n  whoami          → club identity\n  mission         → read mission.md\n  ls              → list all pages\n  cd <page>       → navigate (e.g. cd gallery)\n  events          → 06 flagship events\n  wins            → hall of fame podiums\n  contact         → email, phone & address\n  cat flag.txt    → capture the sample flag\n  theme [name]    → cycle or set (light/acid/uv/lilac/plum)\n  clear / exit    → clear or close shell`,
         whoami: () => `${(D.about && D.about.whoWeAre ? D.about.whoWeAre.join("\n") : "AEGIS Cyber Security Club")}\nDSCE Bengaluru · est. 2024`,
         mission: () => (D.about && D.about.mission ? D.about.mission.join("\n\n") : "Execution first."),
         ls: () => `home/         about/        events/\nmembers/      wins/         gallery/\nglitchcraft/  sandbox/      contact/`,
@@ -278,9 +365,10 @@
         "cat flag.txt": () => `AEGIS{decrypt_decode_decipher_dsce}\nFlag captured. Check 'cd events' for real CTFs.`,
         theme: () => {
           window.toggleAegisTheme();
-          const mode = document.documentElement.getAttribute("data-theme") === "acid" ? "ACID DARK" : "BRUT. LIGHT";
-          return `Theme switched → ${mode}. Terminal updated.`;
-        }
+          const cur = getPalette(getSavedTheme());
+          return `Palette switched → ${cur.label}.`;
+        },
+        "theme list": () => PALETTES.map((p) => `  ${p.id.padEnd(10)} → ${p.label}`).join("\n")
       };
     }
 
@@ -306,6 +394,15 @@
           setTimeout(() => { location.href = routes[target]; }, 320);
         } else {
           print(`no such directory: ${target}. Try 'ls'.`, "cmd-alert");
+        }
+        return;
+      }
+      if (cmd.startsWith("theme ") && cmd !== "theme list") {
+        const name = cmd.slice(6).trim();
+        if (window.setAegisTheme(name)) {
+          print(`Palette set → ${getPalette(getSavedTheme()).label}.`);
+        } else {
+          print(`Unknown palette: ${name}. Try: light, acid, uv, lilac, plum.`, "cmd-alert");
         }
         return;
       }
