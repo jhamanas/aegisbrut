@@ -544,6 +544,14 @@
     }
   });
 
+  // Prevent ghost-dragging of images, links, and UI text across every page
+  document.addEventListener("dragstart", (e) => {
+    const tag = (e.target && e.target.tagName ? e.target.tagName : "").toLowerCase();
+    if (tag !== "input" && tag !== "textarea") {
+      e.preventDefault();
+    }
+  });
+
   document.addEventListener("DOMContentLoaded", () => {
     ensureFavicon();
     renderHeader();
