@@ -178,7 +178,6 @@
       <div class="palette-menu" id="palette-menu" role="menu" aria-label="Color palettes">
         <div class="palette-menu-head">
           <span>PALETTES (05)</span>
-          <span>[T] CYCLE</span>
         </div>
         ${PALETTES.map((p) => `
           <button type="button" class="palette-opt" role="menuitem" data-palette-id="${p.id}">
@@ -283,7 +282,7 @@
               <a href="https://maps.app.goo.gl/gaDFj5JwREW7jxNL7" target="_blank" rel="noopener" title="Campus Map">MAP</a>
               <a href="mailto:aegis-cscyber@dayanandsagar.edu" title="Email" aria-label="Email AEGIS">${window.AEGIS_ICONS.mail}</a>
             </div>
-            <span class="mono" style="font-size:0.7rem;color:var(--ink-muted)">TIP: PRESS <kbd style="border:1px solid var(--line);padding:1px 4px">T</kbd> TO FLIP THEME</span>
+            <span class="mono" style="font-size:0.7rem;color:var(--ink-muted)">EST. 2024 · BENGALURU</span>
           </div>
         </div>
         <div class="footer-bottom">
@@ -501,7 +500,7 @@
       if (!booted) {
         booted = true;
         runner.print("[OK] aegis shell v3.0 mounted on " + currentPage(), "cmd-muted");
-        runner.print("[OK] theme-synced terminal ready. Type 'help' or 'cd <page>'.", "cmd-line");
+        runner.print("[OK] DECRYPT . DECODE . DECIPHER", "cmd-line");
       }
       setTimeout(() => input.focus(), 80);
     };

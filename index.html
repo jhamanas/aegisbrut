@@ -22,15 +22,11 @@
           </div>
 
           <div>
-            <h1 class="display hero-title cipher-stack" id="cipher-hero" title="Hover a word or click to re-decrypt">
+            <h1 class="display hero-title cipher-stack" id="cipher-hero">
               <span class="cipher-line" data-text="DECRYPT.">DECRYPT.</span>
               <span class="cipher-line acid-word" data-text="DECODE.">DECODE.</span>
               <span class="cipher-line" data-text="DECIPHER.">DECIPHER.</span>
             </h1>
-            <div class="cipher-meta-status" id="cipher-status" aria-live="polite">
-              <span class="status-led" aria-hidden="true"></span>
-              <span id="cipher-status-text">CIPHER: READY // HOVER OR CLICK TO DECRYPT</span>
-            </div>
           </div>
 
           <p class="hero-sub">
@@ -48,7 +44,7 @@
           <div class="hero-right-top">
             <div class="hero-brief">
               <span>BUILD. BREAK. DEFEND. REPEAT.</span>
-              <span style="color:var(--ink-muted);">CLICK THE FRAME BELOW TO LAUNCH THE AEGIS SHELL.</span>
+              <span style="color:var(--ink-muted);">DEPT. OF CSE (CYBER SECURITY) · DSCE</span>
             </div>
             <div class="hero-globe-box" id="hero-globe"></div>
           </div>
@@ -99,12 +95,12 @@
     <footer class="footer-bottom landing-footer">
       <span>© 2026 AEGIS CYBER SECURITY CLUB · DSCE</span>
       <span><a href="mailto:aegis-cscyber@dayanandsagar.edu" style="text-decoration:underline;">aegis-cscyber@dayanandsagar.edu</a></span>
-      <span>TIP: PRESS <kbd style="border:1px solid var(--line);padding:1px 4px">T</kbd> TO FLIP THEME</span>
+      <span>DSCE · BENGALURU</span>
     </footer>
   </div>
 
   <script src="assets/data.js"></script>
-  <script src="assets/app.js?v=6"></script>
+  <script src="assets/app.js?v=7"></script>
   <script>
     /* 1. Wireframe Globe + Cipher Decrypt Headline */
     (function () {
@@ -114,8 +110,6 @@
       const NARROW_GLYPHS = "1I!|:;/.";
       const stack = document.getElementById("cipher-hero");
       const lines = Array.from(stack.querySelectorAll(".cipher-line"));
-      const statusBox = document.getElementById("cipher-status");
-      const statusText = document.getElementById("cipher-status-text");
       const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const timers = new WeakMap();
@@ -177,8 +171,6 @@
         if (prev && prev.timeout) clearTimeout(prev.timeout);
 
         activeLines.add(lineIdx);
-        statusBox.classList.add("cracking");
-        statusText.textContent = `DECRYPTING: ${line.dataset.text} // BRUTE-FORCING`;
 
         const timeout = setTimeout(() => {
           let resolved = 0;
@@ -203,10 +195,6 @@
               clearInterval(interval);
               activeLines.delete(lineIdx);
               triggerGlitch(line, 120);
-              if (activeLines.size === 0) {
-                statusBox.classList.remove("cracking");
-                statusText.textContent = "PLAINTEXT UNLOCKED // HOVER OR CLICK TO REPLAY";
-              }
             }
           }, stepMs);
 
@@ -287,8 +275,7 @@
         const lines = [
           { t: "[OK] initializing aegis shell v3.0...", c: "cmd-muted" },
           { t: "[OK] loading dsce_cscy dossier (84 profiles, 06 events)", c: "cmd-muted" },
-          { t: "[OK] DECRYPT . DECODE . DECIPHER", c: "cmd-line" },
-          { t: "Type 'help', 'cd events', or click a quick chip below.", c: "cmd-muted" }
+          { t: "[OK] DECRYPT . DECODE . DECIPHER", c: "cmd-line" }
         ];
         lines.forEach((item, idx) => {
           setTimeout(() => print(item.t, item.c), idx * 95);
