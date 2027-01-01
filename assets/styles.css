@@ -1743,12 +1743,13 @@ img {
 
 .social-links a {
   border: var(--border);
-  padding: 0.45rem 0.65rem;
+  width: 40px;
+  height: 40px;
+  padding: 0;
   background: var(--surface);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem;
 }
 
 .social-svg {

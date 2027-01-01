@@ -124,7 +124,8 @@
     linkedin: `<svg class="social-svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z"/></svg>`,
     instagram: `<svg class="social-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="3" y="3" width="18" height="18"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>`,
     github: `<svg class="social-svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.24 10.24 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z"/></svg>`,
-    mail: `<svg class="social-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="2" y="4" width="20" height="16"/><polyline points="2,6 12,13 22,6"/></svg>`
+    mail: `<svg class="social-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="2" y="4" width="20" height="16"/><polyline points="2,6 12,13 22,6"/></svg>`,
+    map: `<svg class="social-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg>`
   };
 
   function currentPage() {
@@ -260,7 +261,7 @@
           <div class="footer-news">
             <span class="kicker"><span class="kicker-dot"></span> OFFICIAL CONTACT</span>
             <div class="mono" style="font-size:0.84rem;font-weight:700;word-break:break-word;">
-              <a href="mailto:aegis-cscyber@dayanandsagar.edu" style="text-decoration:underline;">aegis-cscyber@dayanandsagar.edu</a>
+              <a href="mailto:aegis-cscyber@dayanandsagar.edu" class="btn-label-icon" style="text-decoration:underline;">${window.AEGIS_ICONS.mail}<span>aegis-cscyber@dayanandsagar.edu</span></a>
             </div>
             <div class="mono" style="font-size:0.78rem;color:var(--ink-muted);">
               +91 99804 70040 · Shavige Malleshwara Hills, Kumaraswamy Layout, Bengaluru - 560111
@@ -277,10 +278,10 @@
           <div class="footer-socials">
             <span class="kicker">FOLLOW AEGIS</span>
             <div class="social-links">
-              <a href="https://www.linkedin.com/company/aegis-cs-cyber-dsce/" target="_blank" rel="noopener" title="AEGIS LinkedIn" aria-label="AEGIS LinkedIn">${window.AEGIS_ICONS.linkedin}<span>LI</span></a>
-              <a href="https://www.instagram.com/dsce_cscy" target="_blank" rel="noopener" title="Instagram @dsce_cscy" aria-label="Instagram @dsce_cscy">${window.AEGIS_ICONS.instagram}<span>IG</span></a>
-              <a href="https://maps.app.goo.gl/gaDFj5JwREW7jxNL7" target="_blank" rel="noopener" title="Campus Map">MAP</a>
-              <a href="mailto:aegis-cscyber@dayanandsagar.edu" title="Email" aria-label="Email AEGIS">${window.AEGIS_ICONS.mail}</a>
+              <a href="https://www.linkedin.com/company/aegis-cs-cyber-dsce/" target="_blank" rel="noopener" title="AEGIS LinkedIn" aria-label="AEGIS LinkedIn">${window.AEGIS_ICONS.linkedin}</a>
+              <a href="https://www.instagram.com/dsce_cscy" target="_blank" rel="noopener" title="Instagram @dsce_cscy" aria-label="Instagram @dsce_cscy">${window.AEGIS_ICONS.instagram}</a>
+              <a href="https://maps.app.goo.gl/gaDFj5JwREW7jxNL7" target="_blank" rel="noopener" title="Campus Map" aria-label="Campus Map">${window.AEGIS_ICONS.map}</a>
+              <a href="mailto:aegis-cscyber@dayanandsagar.edu" title="Email AEGIS" aria-label="Email AEGIS">${window.AEGIS_ICONS.mail}</a>
             </div>
             <span class="mono" style="font-size:0.7rem;color:var(--ink-muted)">EST. 2024 · BENGALURU</span>
           </div>
