@@ -1744,10 +1744,211 @@ img {
   margin-bottom: 0.9rem;
 }
 
+/* BRUTALIST SHAPE MOSAIC GALLERY */
+.gallery-mosaic {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-auto-rows: 175px;
+  gap: 14px;
+  padding: 18px;
+  background: var(--surface-alt);
+  border-bottom: var(--border);
+  grid-auto-flow: dense;
+}
+
+.gallery-mosaic .gallery-item {
+  border: var(--border);
+  aspect-ratio: auto;
+  height: 100%;
+  width: 100%;
+  background: #141414;
+  overflow: hidden;
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1.32, 0.36, 1),
+    box-shadow 0.2s cubic-bezier(0.22, 1.32, 0.36, 1),
+    clip-path 0.22s ease;
+  position: relative;
+}
+
+.gallery-mosaic .gallery-item:nth-child(4n) {
+  border-right: var(--border);
+}
+
+/* Rhythmic 10-tile brutalist architectural pattern (repeats seamlessly across 40 photos!) */
+.gallery-mosaic .b-tile-0 { grid-column: span 6; grid-row: span 2; } /* Big feature monolith */
+.gallery-mosaic .b-tile-1 { grid-column: span 3; grid-row: span 1; } /* Compact block */
+.gallery-mosaic .b-tile-2 { grid-column: span 3; grid-row: span 2; } /* Tall brutalist pillar */
+.gallery-mosaic .b-tile-3 { grid-column: span 3; grid-row: span 1; } /* Compact block */
+.gallery-mosaic .b-tile-4 { grid-column: span 4; grid-row: span 1; } /* Horizontal lintel */
+.gallery-mosaic .b-tile-5 { grid-column: span 4; grid-row: span 2; } /* Square tower */
+.gallery-mosaic .b-tile-6 { grid-column: span 4; grid-row: span 1; } /* Horizontal lintel */
+.gallery-mosaic .b-tile-7 { grid-column: span 4; grid-row: span 1; } /* Horizontal lintel */
+.gallery-mosaic .b-tile-8 { grid-column: span 4; grid-row: span 1; } /* Horizontal lintel */
+.gallery-mosaic .b-tile-9 { grid-column: span 6; grid-row: span 1; } /* Wide concrete slab */
+
+/* Subtle sculptural brutalist shape cuts (keep 88%+ of image visible!) */
+.gallery-mosaic .shape-chamfer-tr {
+  clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%);
+}
+
+.gallery-mosaic .shape-chamfer-bl {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 34px 100%, 0 calc(100% - 34px));
+}
+
+.gallery-mosaic .shape-chamfer-diag {
+  clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+}
+
+.gallery-mosaic .shape-notch-br {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) calc(100% - 28px), calc(100% - 28px) 100%, 0 100%);
+}
+
+.gallery-mosaic .shape-arch-top {
+  clip-path: polygon(0 18px, 18px 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+}
+
+/* Exposed brutalist shape index badge in top-left corner */
+.gallery-idx-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 0.24rem 0.45rem;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+  border-right: var(--border-thin);
+  border-bottom: var(--border-thin);
+}
+
+.gallery-mosaic .shape-accent-frame {
+  filter: drop-shadow(6px 6px 0 var(--accent));
+}
+
+.gallery-mosaic .shape-yellow-frame {
+  filter: drop-shadow(6px 6px 0 var(--accent-2));
+}
+
+.gallery-mosaic .gallery-item:hover,
+.gallery-mosaic .gallery-item:focus-visible {
+  transform: translate(-4px, -5px);
+  filter: drop-shadow(8px 9px 0 var(--accent));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  z-index: 6;
+  outline: 2px solid var(--line);
+  outline-offset: -2px;
+}
+
+.gallery-mosaic .gallery-item:hover .gallery-idx-tag {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Straight Grid mode override */
 .gallery-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   border-bottom: var(--border);
+}
+
+/* Decorative geometric registration strip inside gallery */
+.gallery-legend-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.65rem 1.5rem;
+  border-bottom: var(--border);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.brut-shape-glyphs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--ink);
+}
+
+.brut-glyph {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  border: 2px solid var(--line);
+}
+
+.brut-glyph.g-fill { background: var(--accent); }
+.brut-glyph.g-cut {
+  background: var(--ink);
+  clip-path: polygon(0 0, 65% 0, 100% 35%, 100% 100%, 0 100%);
+}
+.brut-glyph.g-notch {
+  background: var(--accent-2);
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 60% 60%, 60% 100%, 0 100%);
+}
+
+@media (max-width: 1120px) {
+  .gallery-mosaic {
+    grid-template-columns: repeat(6, 1fr);
+    grid-auto-rows: 155px;
+    gap: 12px;
+    padding: 14px;
+  }
+  .gallery-mosaic .b-tile-0 { grid-column: span 6; grid-row: span 2; }
+  .gallery-mosaic .b-tile-1 { grid-column: span 3; grid-row: span 1; }
+  .gallery-mosaic .b-tile-2 { grid-column: span 3; grid-row: span 2; }
+  .gallery-mosaic .b-tile-3 { grid-column: span 3; grid-row: span 1; }
+  .gallery-mosaic .b-tile-4 { grid-column: span 3; grid-row: span 1; }
+  .gallery-mosaic .b-tile-5 { grid-column: span 3; grid-row: span 2; }
+  .gallery-mosaic .b-tile-6 { grid-column: span 3; grid-row: span 1; }
+  .gallery-mosaic .b-tile-7 { grid-column: span 3; grid-row: span 1; }
+  .gallery-mosaic .b-tile-8 { grid-column: span 3; grid-row: span 1; }
+  .gallery-mosaic .b-tile-9 { grid-column: span 6; grid-row: span 1; }
+}
+
+@media (max-width: 720px) {
+  .gallery-mosaic {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 138px;
+    gap: 10px;
+    padding: 10px;
+  }
+  .gallery-mosaic .b-tile-0,
+  .gallery-mosaic .b-tile-9 { grid-column: span 2; grid-row: span 2; }
+  .gallery-mosaic .b-tile-2,
+  .gallery-mosaic .b-tile-5 { grid-column: span 1; grid-row: span 2; }
+  .gallery-mosaic .b-tile-1,
+  .gallery-mosaic .b-tile-3,
+  .gallery-mosaic .b-tile-4,
+  .gallery-mosaic .b-tile-6,
+  .gallery-mosaic .b-tile-7,
+  .gallery-mosaic .b-tile-8 { grid-column: span 1; grid-row: span 1; }
+
+  .gallery-mosaic .shape-chamfer-tr {
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+  }
+  .gallery-mosaic .shape-chamfer-bl {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+  }
+  .gallery-mosaic .shape-chamfer-diag {
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  }
+  .gallery-mosaic .shape-notch-br {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) calc(100% - 18px), calc(100% - 18px) 100%, 0 100%);
+  }
+  .gallery-mosaic .shape-arch-top {
+    clip-path: polygon(0 12px, 12px 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  }
 }
 
 .gallery-item {
