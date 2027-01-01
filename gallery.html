@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/styles.css?v=4" />
+  <link rel="stylesheet" href="assets/styles.css?v=5" />
 </head>
 <body>
   <div class="site-shell">
@@ -21,7 +21,7 @@
         </div>
         <div class="page-header-side">
           <p style="margin:0;font-size:0.95rem;color:var(--ink-muted);">
-            <strong>40 moments</strong> from Sandbox 2025, Glitchcraft 2025, Internal CTF 2025, and Decipher 2024 — arranged inside sculptural brutalist blocks. Hover to restore full frame &amp; color.
+            <strong>40 moments</strong> captured from Sandbox 2025, Glitchcraft 2025, Internal CTF 2025, and Decipher 2024. Hover for color, click to expand.
           </p>
           <div class="mono" style="font-size:0.78rem;font-weight:700;" id="gallery-count">SHOWING 40 PHOTOS</div>
         </div>
@@ -29,25 +29,10 @@
 
       <section class="filter-bar">
         <div class="chip-group" id="gallery-filters"></div>
-        <div class="filter-tools">
-          <div class="chip-group" id="gallery-view-toggle">
-            <button type="button" class="filter-chip active" data-layout="shapes">SHAPES</button>
-            <button type="button" class="filter-chip" data-layout="grid">GRID</button>
-          </div>
-        </div>
+        <span class="mono" style="font-size:0.7rem;color:var(--ink-muted);">TAP / SWIPE · KEYS: ← / → / ESC</span>
       </section>
 
-      <div class="gallery-legend-strip">
-        <span class="brut-shape-glyphs">
-          <span class="brut-glyph g-fill" aria-hidden="true"></span>
-          <span class="brut-glyph g-cut" aria-hidden="true"></span>
-          <span class="brut-glyph g-notch" aria-hidden="true"></span>
-          <span>MONOLITH / CHAMFER / NOTCH MOSAIC</span>
-        </span>
-        <span>TAP OR SWIPE · KEYS: ← / → / ESC</span>
-      </div>
-
-      <section class="gallery-mosaic" id="gallery-grid"></section>
+      <section class="gallery-grid" id="gallery-grid"></section>
     </main>
 
     <!-- FAST PRELOADING LIGHTBOX MODAL -->
@@ -78,30 +63,15 @@
     (function () {
       const albums = window.AEGIS_DATA.gallery;
       let activeAlbum = "all";
-      let layoutMode = "shapes";
       let currentPhotos = [];
       let lbIdx = 0;
       let reqToken = 0;
-
-      // Brutalist geometric modifier sequence (repeats cleanly every 10 tiles)
-      const SHAPE_MODS = [
-        "shape-chamfer-tr shape-accent-frame", // 0: big feature monolith
-        "shape-notch-br",                      // 1: compact notched block
-        "shape-chamfer-bl",                    // 2: tall pillar
-        "",                                    // 3: crisp stark rectangle
-        "shape-arch-top",                      // 4: lintel
-        "shape-chamfer-diag shape-yellow-frame", // 5: square tower
-        "",                                    // 6: crisp stark rectangle
-        "shape-chamfer-tr",                    // 7: lintel
-        "shape-notch-br shape-accent-frame",   // 8: lintel
-        "shape-chamfer-bl"                     // 9: wide concrete slab
-      ];
 
       // In-memory decoded image cache for instant 0ms next/prev navigation
       const loadedFull = new Set();
       const preloadMap = new Map();
 
-      const thumbUrl = (src) => window.optimizeCloudinary(src, 640, "auto:eco");
+      const thumbUrl = (src) => window.optimizeCloudinary(src, 480, "auto:eco");
       const fullUrl = (src) => window.optimizeCloudinary(src, 1200, "auto:good");
 
       function preloadIndex(i) {
@@ -147,20 +117,12 @@
             }));
 
         countEl.textContent = `SHOWING ${currentPhotos.length} PHOTOS`;
-        gridEl.className = layoutMode === "shapes" ? "gallery-mosaic" : "gallery-grid";
-
-        gridEl.innerHTML = currentPhotos.map((p, i) => {
-          const slot = i % 10;
-          const shapeCls = layoutMode === "shapes" ? `b-tile-${slot} ${SHAPE_MODS[slot]}` : "";
-          const num = String(i + 1).padStart(2, "0");
-          return `
-            <button type="button" class="gallery-item ${shapeCls}" data-idx="${i}" aria-label="View ${p.event} photo ${i + 1}">
-              <span class="gallery-idx-tag">#${num}</span>
-              <img src="${thumbUrl(p.src)}" alt="${p.event} photo ${i + 1}" loading="${i < 8 ? "eager" : "lazy"}" decoding="async" />
-              <span class="gallery-cap">${p.event} // #${num}</span>
-            </button>
-          `;
-        }).join("");
+        gridEl.innerHTML = currentPhotos.map((p, i) => `
+          <button type="button" class="gallery-item" data-idx="${i}" aria-label="View ${p.event} photo ${i + 1}">
+            <img src="${thumbUrl(p.src)}" alt="${p.event} photo ${i + 1}" loading="${i < 8 ? "eager" : "lazy"}" decoding="async" />
+            <span class="gallery-cap">${p.event} // #${String(i + 1).padStart(2, "0")}</span>
+          </button>
+        `).join("");
 
         gridEl.querySelectorAll(".gallery-item").forEach((btn) => {
           const i = Number(btn.dataset.idx);
@@ -272,15 +234,6 @@
           filtersEl.querySelectorAll(".filter-chip").forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
           activeAlbum = btn.dataset.album;
-          render();
-        });
-      });
-
-      document.querySelectorAll("#gallery-view-toggle .filter-chip").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("#gallery-view-toggle .filter-chip").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          layoutMode = btn.dataset.layout;
           render();
         });
       });
