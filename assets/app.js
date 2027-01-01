@@ -241,6 +241,204 @@
     }, { passive: true });
   }
 
+  /* Shared command engine used by BOTH the hero shutter shell and the global page drawer */
+  window.createAegisShellRunner = function (outputEl, onClose) {
+    const D = window.AEGIS_DATA || {};
+    const routes = {
+      home: "index.html",
+      about: "about.html",
+      events: "events.html",
+      members: "members.html",
+      team: "members.html",
+      wins: "achievements.html",
+      achievements: "achievements.html",
+      gallery: "gallery.html",
+      glitchcraft: "glitchcraft.html",
+      sandbox: "sandbox.html",
+      contact: "contact.html"
+    };
+
+    function print(text, cls = "") {
+      const div = document.createElement("div");
+      if (cls) div.className = cls;
+      div.textContent = text;
+      outputEl.appendChild(div);
+      outputEl.scrollTop = outputEl.scrollHeight;
+    }
+
+    function commandsMap() {
+      return {
+        help: () => `Commands:\n  whoami          → club identity\n  mission         → read mission.md\n  ls              → list all pages\n  cd <page>       → navigate (e.g. cd gallery)\n  events          → 06 flagship events\n  wins            → hall of fame podiums\n  contact         → email, phone & address\n  cat flag.txt    → capture the sample flag\n  theme           → flip BRUT. Light / ACID Dark\n  clear / exit    → clear or close shell`,
+        whoami: () => `${(D.about && D.about.whoWeAre ? D.about.whoWeAre.join("\n") : "AEGIS Cyber Security Club")}\nDSCE Bengaluru · est. 2024`,
+        mission: () => (D.about && D.about.mission ? D.about.mission.join("\n\n") : "Execution first."),
+        ls: () => `home/         about/        events/\nmembers/      wins/         gallery/\nglitchcraft/  sandbox/      contact/`,
+        events: () => (D.events || []).map((e) => `${e.num}  ${e.title}  [${e.date}]`).join("\n"),
+        wins: () => (D.achievements || []).slice(0, 5).map((w) => `${w.num}  ${w.title} — ${w.result}`).join("\n"),
+        contact: () => D.club ? `Email: ${D.club.email}\nPhone: ${D.club.phonePrimary}\nCampus: ${D.club.address}` : "",
+        "cat flag.txt": () => `AEGIS{decrypt_decode_decipher_dsce}\nFlag captured. Check 'cd events' for real CTFs.`,
+        theme: () => {
+          window.toggleAegisTheme();
+          const mode = document.documentElement.getAttribute("data-theme") === "acid" ? "ACID DARK" : "BRUT. LIGHT";
+          return `Theme switched → ${mode}. Terminal updated.`;
+        }
+      };
+    }
+
+    function exec(raw) {
+      const clean = String(raw || "").trim();
+      const cmd = clean.toLowerCase();
+      if (!cmd) return;
+      print(`aegis@dsce:~$ ${clean}`, "cmd-line");
+
+      if (cmd === "clear") {
+        outputEl.innerHTML = "";
+        print("Cleared. Type 'help' for commands.", "cmd-muted");
+        return;
+      }
+      if (cmd === "exit" || cmd === "close" || cmd === "quit") {
+        if (onClose) onClose();
+        return;
+      }
+      if (cmd.startsWith("cd ")) {
+        const target = cmd.slice(3).replace(/\/$/, "").trim();
+        if (routes[target]) {
+          print(`navigating → ${routes[target]} ...`, "cmd-muted");
+          setTimeout(() => { location.href = routes[target]; }, 320);
+        } else {
+          print(`no such directory: ${target}. Try 'ls'.`, "cmd-alert");
+        }
+        return;
+      }
+      const cmds = commandsMap();
+      if (cmds[cmd]) {
+        print(cmds[cmd]());
+      } else {
+        print(`command not found: ${cmd}. Try 'help'.`, "cmd-alert");
+      }
+    }
+
+    return { print, exec };
+  };
+
+  function mountGlobalShell() {
+    // On index.html, reuse the hero shutter terminal via shortcut instead of showing a duplicate FAB
+    if (document.getElementById("hero-shell")) {
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        const isToggleKey = e.key === "`" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k");
+        if (isToggleKey && typeof window.toggleHeroShell === "function") {
+          e.preventDefault();
+          window.toggleHeroShell();
+        }
+      });
+      return;
+    }
+
+    const fab = document.createElement("button");
+    fab.type = "button";
+    fab.className = "global-shell-fab";
+    fab.id = "global-shell-fab";
+    fab.setAttribute("aria-expanded", "false");
+    fab.setAttribute("aria-controls", "global-shell-drawer");
+    fab.title = "Open AEGIS Shell (shortcut: ` or Ctrl+K)";
+    fab.innerHTML = `<span>&gt;_ SHELL</span><span class="cursor-block" aria-hidden="true"></span>`;
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "global-shell-backdrop";
+    backdrop.id = "global-shell-backdrop";
+    backdrop.innerHTML = `
+      <div class="global-shell-drawer" id="global-shell-drawer" role="dialog" aria-modal="true" aria-label="AEGIS interactive terminal">
+        <div class="hero-shell-head">
+          <span>AEGIS SHELL v3.0 // ${(currentPage().replace(".html", "") || "home").toUpperCase()}</span>
+          <button type="button" class="hero-shell-close" id="g-shell-close">[×] CLOSE</button>
+        </div>
+        <div class="hero-shell-output" id="g-shell-out"></div>
+        <div class="hero-shell-chips">
+          <button type="button" class="term-chip" data-gcmd="help">help</button>
+          <button type="button" class="term-chip" data-gcmd="ls">ls</button>
+          <button type="button" class="term-chip" data-gcmd="whoami">whoami</button>
+          <button type="button" class="term-chip" data-gcmd="events">events</button>
+          <button type="button" class="term-chip" data-gcmd="wins">wins</button>
+          <button type="button" class="term-chip" data-gcmd="cat flag.txt">flag</button>
+          <button type="button" class="term-chip" data-gcmd="theme">theme</button>
+          <button type="button" class="term-chip" data-gcmd="exit">exit</button>
+        </div>
+        <form class="hero-shell-input-row" id="g-shell-form">
+          <span class="prompt">aegis@dsce:~$</span>
+          <input type="text" id="g-shell-input" autocomplete="off" spellcheck="false" placeholder="type 'help' or 'cd events'..." aria-label="Global terminal command input" />
+        </form>
+      </div>
+    `;
+
+    document.body.appendChild(fab);
+    document.body.appendChild(backdrop);
+
+    const out = document.getElementById("g-shell-out");
+    const form = document.getElementById("g-shell-form");
+    const input = document.getElementById("g-shell-input");
+    const closeBtn = document.getElementById("g-shell-close");
+
+    let open = false;
+    let booted = false;
+
+    const closeShell = () => {
+      if (!open) return;
+      open = false;
+      backdrop.classList.remove("open");
+      fab.setAttribute("aria-expanded", "false");
+      input.blur();
+    };
+
+    const runner = window.createAegisShellRunner(out, closeShell);
+
+    const openShell = () => {
+      if (open) return;
+      open = true;
+      backdrop.classList.add("open");
+      fab.setAttribute("aria-expanded", "true");
+      if (!booted) {
+        booted = true;
+        runner.print("[OK] aegis shell v3.0 mounted on " + currentPage(), "cmd-muted");
+        runner.print("[OK] theme-synced terminal ready. Type 'help' or 'cd <page>'.", "cmd-line");
+      }
+      setTimeout(() => input.focus(), 80);
+    };
+
+    const toggleShell = () => (open ? closeShell() : openShell());
+    window.openGlobalShell = openShell;
+
+    fab.addEventListener("click", openShell);
+    closeBtn.addEventListener("click", closeShell);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeShell();
+    });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      runner.exec(input.value);
+      input.value = "";
+    });
+    backdrop.querySelectorAll("[data-gcmd]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        runner.exec(btn.dataset.gcmd);
+        if (open) input.focus();
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (open && e.key === "Escape") {
+        closeShell();
+        return;
+      }
+      const tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (e.key === "`" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+        e.preventDefault();
+        toggleShell();
+      }
+    });
+  }
+
   document.addEventListener("keydown", (e) => {
     const tag = (e.target.tagName || "").toLowerCase();
     if (tag === "input" || tag === "textarea" || tag === "select") return;
@@ -255,5 +453,6 @@
     renderFooter();
     window.initAccordions();
     initScrollBar();
+    mountGlobalShell();
   });
 })();
