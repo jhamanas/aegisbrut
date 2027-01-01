@@ -1917,6 +1917,13 @@ img {
 }
 
 @media (max-width: 720px) {
+  #gallery-filters .filter-chip:first-child {
+    grid-column: span 2;
+  }
+  #gallery-filters .filter-chip {
+    font-size: 0.63rem;
+    padding: 0.5rem 0.35rem;
+  }
   .gallery-mosaic {
     grid-template-columns: repeat(2, 1fr);
     grid-auto-rows: 138px;
