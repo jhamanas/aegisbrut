@@ -76,6 +76,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: var(--nav-h);
   background: var(--bg);
 }
 
@@ -140,6 +141,7 @@ img {
 .site-shell {
   max-width: 1440px;
   margin: 0 auto;
+  padding-top: var(--nav-h);
   border-left: var(--border);
   border-right: var(--border);
   min-height: 100vh;
@@ -182,16 +184,23 @@ img {
   border: 1px solid var(--line);
 }
 
-/* TOP CELL-GRID NAVBAR */
+/* TOP CELL-GRID NAVBAR (Fixed YouTube-style top ribbon) */
 .topbar {
-  position: sticky;
+  position: fixed;
   top: 0;
-  z-index: 900;
+  left: 0;
+  right: 0;
+  width: 100%;
+  max-width: 1440px;
+  height: var(--nav-h);
+  margin: 0 auto;
+  z-index: 1000;
   background: var(--bg);
+  border-left: var(--border);
+  border-right: var(--border);
   border-bottom: var(--border);
   display: grid;
   grid-template-columns: 165px 1fr repeat(5, auto) auto 140px;
-  min-height: var(--nav-h);
 }
 
 .nav-cell {
