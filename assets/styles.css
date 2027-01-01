@@ -1420,7 +1420,7 @@ img {
 
 .flip-back {
   background: var(--term-bg);
-  color: #eceae3;
+  color: var(--term-text);
   transform: rotateY(180deg);
   font-family: var(--font-mono);
   font-size: 0.78rem;
@@ -1745,6 +1745,65 @@ img {
   border: var(--border);
   padding: 0.45rem 0.65rem;
   background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.social-svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.btn-label-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Front-of-card logo-only social icons for non-faculty members */
+.member-front-socials {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.member-icon-link {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  transition: background 0.1s linear, color 0.1s linear, transform 0.1s ease;
+}
+
+.member-icon-link:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+  transform: translate(-1px, -1px);
+}
+
+.member-front-foot {
+  margin-top: 0.72rem;
+  border-top: 1px solid var(--line-soft);
+  padding-top: 0.55rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.member-socials a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0 !important;
 }
 
 .social-links a:hover {

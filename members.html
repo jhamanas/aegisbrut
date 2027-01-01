@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/styles.css?v=10" />
+  <link rel="stylesheet" href="assets/styles.css?v=11" />
 </head>
 <body>
   <div class="site-shell">
@@ -61,7 +61,7 @@
 
   <script src="assets/data.js"></script>
   <script src="assets/members-data.js"></script>
-  <script src="assets/app.js?v=5"></script>
+  <script src="assets/app.js?v=6"></script>
   <script>
     (function () {
       const D = window.AEGIS_DATA;
@@ -148,11 +148,19 @@
           const handle = m.name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 18) || "member";
           const imgSrc = m.imageUrl ? window.optimizeCloudinary(m.imageUrl, 600, "auto:good") : "";
           const sl = m.socialLinks || {};
-          const linksHtml = [
-            sl.linkedin ? `<a href="${esc(sl.linkedin)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">LI</a>` : "",
-            sl.github ? `<a href="${esc(sl.github)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">GH</a>` : "",
-            sl.instagram ? `<a href="${esc(sl.instagram)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">IG</a>` : "",
-            sl.email ? `<a href="mailto:${esc(sl.email)}" onclick="event.stopPropagation()">MAIL</a>` : ""
+          const icons = window.AEGIS_ICONS || {};
+          const isFaculty = m.role === "Faculty";
+          const frontLinksHtml = isFaculty ? "" : [
+            sl.github ? `<a href="${esc(sl.github)}" target="_blank" rel="noopener" class="member-icon-link" title="GitHub" aria-label="${esc(m.name)} GitHub" onclick="event.stopPropagation()">${icons.github}</a>` : "",
+            sl.linkedin ? `<a href="${esc(sl.linkedin)}" target="_blank" rel="noopener" class="member-icon-link" title="LinkedIn" aria-label="${esc(m.name)} LinkedIn" onclick="event.stopPropagation()">${icons.linkedin}</a>` : "",
+            sl.instagram ? `<a href="${esc(sl.instagram)}" target="_blank" rel="noopener" class="member-icon-link" title="Instagram" aria-label="${esc(m.name)} Instagram" onclick="event.stopPropagation()">${icons.instagram}</a>` : "",
+            sl.email ? `<a href="mailto:${esc(sl.email)}" class="member-icon-link" title="Email" aria-label="Email ${esc(m.name)}" onclick="event.stopPropagation()">${icons.mail}</a>` : ""
+          ].filter(Boolean).join("");
+          const backLinksHtml = [
+            sl.github ? `<a href="${esc(sl.github)}" target="_blank" rel="noopener" title="GitHub" aria-label="${esc(m.name)} GitHub" onclick="event.stopPropagation()">${icons.github}</a>` : "",
+            sl.linkedin ? `<a href="${esc(sl.linkedin)}" target="_blank" rel="noopener" title="LinkedIn" aria-label="${esc(m.name)} LinkedIn" onclick="event.stopPropagation()">${icons.linkedin}</a>` : "",
+            sl.instagram ? `<a href="${esc(sl.instagram)}" target="_blank" rel="noopener" title="Instagram" aria-label="${esc(m.name)} Instagram" onclick="event.stopPropagation()">${icons.instagram}</a>` : "",
+            sl.email ? `<a href="mailto:${esc(sl.email)}" title="Email" aria-label="Email ${esc(m.name)}" onclick="event.stopPropagation()">${icons.mail}</a>` : ""
           ].filter(Boolean).join("");
 
           return `
@@ -171,22 +179,25 @@
                   <div>
                     <div class="display" style="font-size:1.55rem;line-height:1.02;">${esc(m.name)}</div>
                     <div class="mono" style="font-size:0.68rem;font-weight:700;color:var(--ink-muted);margin-top:0.25rem;line-height:1.3;">${esc(m.position || "Member")}</div>
-                    <div class="mono" style="font-size:0.66rem;margin-top:0.7rem;border-top:1px solid var(--line-soft);padding-top:0.5rem;display:flex;justify-content:space-between;">
-                      <span>cat about.txt</span><span>↻</span>
+                    <div class="member-front-foot">
+                      ${frontLinksHtml
+                        ? `<div class="member-front-socials">${frontLinksHtml}</div>`
+                        : `<span class="mono" style="font-size:0.66rem;color:var(--ink-muted);">cat about.txt</span>`}
+                      <span class="mono" style="font-size:0.66rem;font-weight:700;white-space:nowrap;">${frontLinksHtml ? "BIO ↻" : "↻"}</span>
                     </div>
                   </div>
                 </div>
                 <div class="flip-back">
                   <div>
-                    <div style="color:var(--term-ink);font-weight:700;border-bottom:1px solid rgba(236,234,227,0.25);padding-bottom:0.45rem;font-size:0.72rem;word-break:break-all;">
+                    <div style="color:var(--term-ink);font-weight:700;border-bottom:1px solid var(--term-border);padding-bottom:0.45rem;font-size:0.72rem;word-break:break-all;">
                       ~/${esc(handle)} $ cat about.txt
                     </div>
-                    <p style="line-height:1.55;margin:0.85rem 0 0;color:#eceae3;font-size:0.78rem;max-height:240px;overflow-y:auto;">
+                    <p style="line-height:1.55;margin:0.85rem 0 0;color:var(--term-text);font-size:0.78rem;max-height:240px;overflow-y:auto;">
                       ${m.bio ? esc(m.bio) : `${esc(m.position || "Member")} · AEGIS Cyber Security Club, DSCE Bengaluru.`}
                     </p>
-                    ${linksHtml ? `<div class="member-socials">${linksHtml}</div>` : ""}
+                    ${backLinksHtml ? `<div class="member-socials">${backLinksHtml}</div>` : ""}
                   </div>
-                  <div style="display:flex;justify-content:space-between;opacity:0.8;border-top:1px dashed rgba(236,234,227,0.25);padding-top:0.5rem;font-size:0.68rem;">
+                  <div style="display:flex;justify-content:space-between;opacity:0.8;border-top:1px dashed var(--term-border);padding-top:0.5rem;font-size:0.68rem;">
                     <span>${esc(badge)}</span><span>↺ FLIP</span>
                   </div>
                 </div>
