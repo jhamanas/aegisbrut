@@ -164,6 +164,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--nav-h);
+  overscroll-behavior-y: none;
   background: var(--bg);
 }
 
@@ -176,6 +177,7 @@ body {
   font-size: 16px;
   line-height: 1.5;
   overflow-x: hidden;
+  overscroll-behavior-y: none;
 }
 
 body.menu-open {
@@ -224,7 +226,7 @@ img {
   z-index: 1200;
 }
 
-/* FRAME CONTAINER */
+/* FRAME CONTAINER (Sticky footer shell: always ends flush with page bottom) */
 .site-shell {
   max-width: 1440px;
   margin: 0 auto;
@@ -232,8 +234,21 @@ img {
   border-left: var(--border);
   border-right: var(--border);
   min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background: var(--bg);
   position: relative;
+}
+
+.site-shell > main {
+  flex: 1 0 auto;
+}
+
+#site-footer,
+.landing-footer {
+  margin-top: auto;
+  flex-shrink: 0;
 }
 
 /* TYPOGRAPHY */
@@ -2110,17 +2125,18 @@ img {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .landing-main {
-  flex: 1;
+  flex: 1 0 auto;
   display: flex;
 }
 
 .landing-hero {
   flex: 1;
   width: 100%;
-  min-height: calc(100vh - var(--nav-h) - 48px);
+  min-height: calc(100dvh - var(--nav-h) - 48px);
 }
 
 .landing-footer {
